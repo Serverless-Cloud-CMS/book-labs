@@ -1,0 +1,129 @@
+AWSTemplateFormatVersion: '2010-09-09'
+
+Resources:
+  DevOpsMainPolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      ManagedPolicyName: cms-devops-main-managed-policy
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Action:
+              - 'sns:*'
+            Effect: Allow
+            Resource: !Sub "arn:aws:sns:*:${AWS::AccountId}:cms-*-shared-*"
+          - Action:
+              - 's3:*'
+            Effect: Allow
+            Resource:
+              - !Sub "arn:aws:s3:::cms-artifacts-*-${AWS::AccountId}*"
+              - !Sub "arn:aws:s3:::cms-terraform-${AWS::AccountId}-${AWS::Region}"
+              - !Sub "arn:aws:s3:::cms-terraform-${AWS::AccountId}-${AWS::Region}/*"
+          - Action:
+              - "cloudformation:CreateStack"
+              - "cloudformation:UpdateStack"
+              - "cloudformation:DeleteStack"
+              - "cloudformation:DescribeStacks"
+              - "cloudformation:ValidateTemplate"
+              - "cloudformation:ListStackResources"
+              - "cloudformation:DescribeStackResource"
+              - "cloudformation:DescribeStackEvents"
+              - "cloudformation:GetTemplate"
+              - "cloudformation:GetTemplateSummary"
+              - "cloudformation:DescribeChangeSet"
+              - "cloudformation:CreateChangeSet"
+              - "cloudformation:ExecuteChangeSet"
+              - "cloudformation:DeleteChangeSet"
+            Effect: Allow
+            Resource:
+              - !Sub "arn:aws:cloudformation:*:${AWS::AccountId}:stack/cms-*"
+              - "arn:aws:cloudformation:*:aws:transform/*"
+          - Action:
+              - 'iam:CreatePolicy'
+              - 'iam:DeletePolicy'
+              - 'iam:GetPolicy'
+              - 'iam:ListPolicies'
+              - 'iam:CreatePolicyVersion'
+              - 'iam:DeletePolicyVersion'
+              - 'iam:GetPolicyVersion'
+              - 'iam:ListPolicyVersions'
+            Effect: Allow
+            Resource: !Sub "arn:aws:iam::${AWS::AccountId}:policy/cms-*"
+          - Action:
+              - 'iam:PassRole'
+              - 'iam:AssumeRole'
+              - 'iam:GetRole'
+              - 'iam:ListRolePolicies'
+              - 'iam:GetRolePolicy'
+              - 'iam:PutRolePolicy'
+              - 'iam:AttachRolePolicy'
+              - 'iam:DeleteRolePolicy'
+              - 'iam:DetachRolePolicy'
+              - 'iam:TagRole'
+              - 'iam:CreateRole'
+              - 'iam:DeleteRole'
+            Effect: Allow
+            Resource: !Sub "arn:aws:iam::${AWS::AccountId}:role/cms-*"
+          - Action:
+              - 'codepipeline:*'
+            Effect: Allow
+            Resource: !Sub "arn:aws:codepipeline:*:${AWS::AccountId}:cms-*"
+          - Action:
+              - 'codebuild:*'
+            Effect: Allow
+            Resource: !Sub "arn:aws:codebuild:*:${AWS::AccountId}:project/cms-*"
+          - Action:
+              - 'codestar-connections:*'
+            Effect: Allow
+            Resource:
+              - !Sub "arn:aws:codestar-connections:*:${AWS::AccountId}:connection/*"
+              - !Sub "arn:aws:codeconnections:*:${AWS::AccountId}:connection/*"
+          - Action:
+              - 'codestar-notifications:*'
+            Effect: Allow
+            Resource:
+              - !Sub "arn:aws:codestar-notifications:*:${AWS::AccountId}:notificationrule/*"
+
+  DevOpsUser:
+    Type: AWS::IAM::User
+    Properties:
+      UserName: cms-devops
+      ManagedPolicyArns:
+        - "arn:aws:iam::aws:policy/IAMReadOnlyAccess"
+        - "arn:aws:iam::aws:policy/AmazonSNSReadOnlyAccess"
+        - "arn:aws:iam::aws:policy/AWSCloudFormationReadOnlyAccess"
+        - !Ref DevOpsMainPolicy
+
+
+  GitConnection:
+    Type: AWS::CodeStarConnections::Connection
+    Properties:
+      ConnectionName: CMSBookGitHub
+      ProviderType: GitHub
+      Tags:
+        - Key: repo
+          Value: cms-examples
+
+  TerraformStateBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: "Delete"
+    Properties:
+      BucketName: !Sub "cms-terraform-${AWS::AccountId}-${AWS::Region}"
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: 'AES256'
+      VersioningConfiguration:
+        Status: Enabled
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+Outputs:
+  GitConnectionArn:
+    Value: !GetAtt GitConnection.ConnectionArn
+    Description: GitRepo Connection
+    Export:
+      Name: "global-github-connection-arn"
