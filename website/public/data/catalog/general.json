@@ -1,0 +1,61 @@
+{
+  "header": {
+    "title": "Home",
+    "description": "Welcome to my website",
+    "version": "0.3.0",
+    "image": "data/images/boats.jpg"
+  },
+  "latest": [],
+  "catalog": {
+    "78cbcaa0-f31e-4e3e-898b-27e2848a599c": {
+      "defaultContentPrefix": "data/catalog",
+      "id": "78cbcaa0-f31e-4e3e-898b-27e2848a599c",
+      "src": "data/catalog/content/78cbcaa0-f31e-4e3e-898b-27e2848a599c_testcms.fc637678-209a-412f-a316-4b04f52c7935.v1752432524512.json",
+      "title": "Test CMS",
+      "postdate": "2025-07-13",
+      "categories": [
+        "general"
+      ],
+      "author": "JR",
+      "stream": "general",
+      "template": "basic",
+      "srcVersion": "v1752432524512",
+      "teaserMedia": [],
+      "albumImage": "",
+      "content": [
+        {
+          "p": [
+            {
+              "text": "Here's a concise abstract summarizing the key points from the provided JSON content:\n\n\"This blog post delves into the essentials of AWS account management, emphasizing the importance of AWS Organizations for centralized account management. It highlights the necessity of an AWS account for practical examples and introduces the concept of the root account versus lower-privileged users for daily operations. The post also outlines the distinction between global and region-based AWS services, providing a brief overview of key regions and the importance of regional alignment for service interactions, such as deploying CloudFormation stacks or applications via the Serverless Application Repository.\""
+            }
+          ]
+        }
+      ]
+    },
+    "2583e9b3-db83-4d25-83a1-fbff4127eba8": {
+      "defaultContentPrefix": "data/catalog",
+      "id": "2583e9b3-db83-4d25-83a1-fbff4127eba8",
+      "src": "data/catalog/content/2583e9b3-db83-4d25-83a1-fbff4127eba8_hell-world.c18ba0ee-6fd2-4cc7-a23e-8a859aa75a83.v1752439098915.json",
+      "title": "Hello World",
+      "postdate": "2025-07-13",
+      "categories": [
+        "general"
+      ],
+      "author": "JR",
+      "stream": "general",
+      "template": "basic",
+      "srcVersion": "v1752439098915",
+      "teaserMedia": [],
+      "albumImage": "",
+      "content": [
+        {
+          "p": [
+            {
+              "text": "Here's a concise summary of the blog post, presented as an editor's abstract:\n\nThis insightful piece delves into AWS Elastic Beanstalk, highlighting its role as a turnkey infrastructure tool for deploying various web applications with minimal management overhead. The author contrasts Elastic Beanstalk with AWS LightSail, emphasizing Elastic Beanstalk's integration with AWS concepts for deployment and management, while LightSail offers a more traditional hosting experience. The blog outlines Elastic Beanstalk's extensive support for deployment patterns, environments, and resource management, showcasing its utility for startups and developers prioritizing speed over infrastructure management. The post concludes by discussing the platform's limitations when scaling beyond simple applications, yet underscores its robust DevOps capabilities and support for container management."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

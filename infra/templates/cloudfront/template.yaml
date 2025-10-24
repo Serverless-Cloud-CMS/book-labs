@@ -91,3 +91,5 @@ Outputs:
   ProductionWebSite:
     Description: "CloudFront Distro"
     Value: !GetAtt WebSiteCloudFront.DomainName
+    Export:
+      Name: !Sub "${ProductionName}-WebSiteCFDomain"

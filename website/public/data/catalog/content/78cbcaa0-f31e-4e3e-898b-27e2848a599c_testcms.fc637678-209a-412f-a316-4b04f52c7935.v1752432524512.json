@@ -1,0 +1,218 @@
+{
+  "id": "fc637678-209a-412f-a316-4b04f52c7935",
+  "key": "ready-to-publish/78cbcaa0-f31e-4e3e-898b-27e2848a599c_testcms.fc637678-209a-412f-a316-4b04f52c7935.json",
+  "pageHeader": {
+    "title": "TestCMS",
+    "id": "78cbcaa0-f31e-4e3e-898b-27e2848a599c",
+    "stream": "general",
+    "postTemplate": "basic",
+    "categories": [
+      "general"
+    ],
+    "srcVersion": "v1752432524512",
+    "author": "JR",
+    "published_data": {
+      "id": "a2570ca3-7405-42d1-beb3-a1d63666f11e",
+      "key": "stage/78cbcaa0-f31e-4e3e-898b-27e2848a599c_testcms.a2570ca3-7405-42d1-beb3-a1d63666f11e.json"
+    }
+  },
+  "pageBody": {
+    "title": "TestCMS",
+    "summary": "Here's a concise abstract summarizing the key points from the provided JSON content:\n\n\"This blog post delves into the essentials of AWS account management, emphasizing the importance of AWS Organizations for centralized account management. It highlights the necessity of an AWS account for practical examples and introduces the concept of the root account versus lower-privileged users for daily operations. The post also outlines the distinction between global and region-based AWS services, providing a brief overview of key regions and the importance of regional alignment for service interactions, such as deploying CloudFormation stacks or applications via the Serverless Application Repository.\"",
+    "postdate": "2025-07-13",
+    "content": [
+      {
+        "p": [
+          {
+            "h2": [
+              {
+                "text": "AWS Account and AWS Organizations"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "p": [
+          {
+            "text": "By default, you need an account to start working with AWS.&nbsp; AWS has an offering called AWS Organizations which is outside the scope of the book, but provides a way to manage many AWS accounts under centralized policies and configurations."
+          }
+        ]
+      },
+      {
+        "p": [
+          {
+            "text": "You will need an AWS account to work with the examples, and you can follow the instructions at https://aws.amazon.com to set one up. &nbsp;"
+          }
+        ]
+      },
+      {
+        "p": [
+          {
+            "text": "AWS has a concept of the master account, which is called the root account.&nbsp; The book will provide a lab to setup a specific user for the examples.&nbsp; The root account should only be used for certain actions and daily work should be conducted with lower privileged users."
+          }
+        ]
+      },
+      {
+        "p": [
+          {
+            "h3": [
+              {
+                "text": "AWS Regions and Availability Zones"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "p": [
+          {
+            "text": "An AWS account can be divided in global services and region based services. &nbsp;"
+          }
+        ]
+      },
+      {
+        "p": [
+          {
+            "text": "Example Regions:"
+          }
+        ]
+      },
+      {
+        "table": [
+          {
+            "tbody": [
+              {
+                "tr": [
+                  {
+                    "td": [
+                      {
+                        "p": [
+                          {
+                            "b": [
+                              {
+                                "strong": [
+                                  {
+                                    "text": "Region"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "td": [
+                      {
+                        "p": [
+                          {
+                            "b": [
+                              {
+                                "strong": [
+                                  {
+                                    "text": "Location"
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tr": [
+                  {
+                    "td": [
+                      {
+                        "p": [
+                          {
+                            "text": "us-west-2"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "td": [
+                      {
+                        "p": [
+                          {
+                            "text": "Oregon"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tr": [
+                  {
+                    "td": [
+                      {
+                        "p": [
+                          {
+                            "text": "eu-central-1"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "td": [
+                      {
+                        "p": [
+                          {
+                            "text": "Frankfurt"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "tr": [
+                  {
+                    "td": [
+                      {
+                        "p": [
+                          {
+                            "text": "us-east-1"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "td": [
+                      {
+                        "p": [
+                          {
+                            "text": "US East Coast - Virginia"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "p": [
+          {
+            "text": "AWS IAM is a global service for an account, while deploying an EC2 instance is a region based service request.&nbsp; In most cases, all services that use other services for some function require them to be running in the same region; such as deploying CloudFormation Stacks require deploying them from the same region, if using Serverless Application Repository to deploy an application. &nbsp;"
+          }
+        ]
+      }
+    ]
+  }
+}

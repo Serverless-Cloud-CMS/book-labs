@@ -2,15 +2,22 @@ version: 0.2
 
 phases:
   install:
+    runtime-versions:
+      nodejs: 20
     commands:
       - echo Installing Libraries...
+      - cd website
+      - npm install
   build:
     commands:
       - echo Build started on `date`
-      - mkdir build
-      - cp $CODEBUILD_SRC_DIR/website/src/index.html build/.
+      - echo Compiling the Node.js code
+      - echo "VITE_APIURL=${CATALOG_ENDPOINT}" >> .env
+      - echo "VITE_CONTENT_URL=${CONTENT_ENDPOINT}" >> .env
+      - npm test
+      - npm run build
       - echo Build completed on `date`
 artifacts:
   files:
     - "**/*"
-  base-directory: build
+  base-directory: website/dist

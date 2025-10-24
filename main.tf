@@ -11,7 +11,8 @@ module "shared-infra" {
 module "web-ci" {
   source     = "./website/ci"
   repository = var.repository
-  branch     = var.branch
+  branch     = "lab6"
+  region     = var.region
   depends_on = [module.shared-infra]
 }
 
@@ -19,7 +20,7 @@ module "web-ci" {
 module "cms-ci" {
   source     = "./cms/ci"
   repository = var.repository
-  branch     = var.branch
+  branch     = "lab6"
   region     = var.region
   depends_on = [module.shared-infra]
 }

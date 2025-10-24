@@ -1,0 +1,27 @@
+{
+  "site": {
+    "title": "My Website",
+    "description": "A personal website showcasing my work and blog posts.",
+    "image": "data/images/west.jpg",
+    "version": "0.3.0"
+  },
+  "library": {
+    "catalogData": {
+      "home": {
+        "type": "home",
+        "src": "data/catalog/general.json",
+        "title": "general"
+      }
+      }
+  },
+  "footer": {
+    "text": "© 2025 My Website. All rights reserved.",
+    "links": [
+      {
+        "href": "https://github.com/Serverless-Cloud-CMS/book-labs",
+        "text": "Build Cloud CMS",
+        "target": "_blank"
+      }
+    ]
+  }
+}

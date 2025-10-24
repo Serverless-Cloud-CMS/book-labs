@@ -158,6 +158,7 @@ Resources:
                 - Name: build
               Configuration:
                 ProjectName: !Ref CodeBuildProject
+                EnvironmentVariables: !Sub '[{"name":"CATALOG_ENDPOINT","value":"","type":"PLAINTEXT"},{"name":"CONTENT_ENDPOINT","value":"","type":"PLAINTEXT"}]'
               RunOrder: '1'
             - Name: CreateStack
               ActionTypeId:

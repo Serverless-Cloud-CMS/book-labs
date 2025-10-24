@@ -3,12 +3,7 @@ variable "region" {}
 variable "repository" {}
 variable "branch" {}
 
-# terraform {
-#   backend "s3" {
-#     key = "cms-app/terraform.tfstate"
-#     encrypt = true
-#   }
-# }
+
 
 locals {
   env          = terraform.workspace

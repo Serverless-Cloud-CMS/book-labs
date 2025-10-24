@@ -1,0 +1,232 @@
+/* Professional, clean, modern base styles for the site */
+:root {
+    font-family: 'Inter', 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+    line-height: 1.6;
+    font-weight: 400;
+    color-scheme: light;
+    color: #222;
+    background-color: #fff;
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+a {
+    font-weight: 500;
+    text-decoration: none;
+    color: #222;
+    transition: color 0.2s;
+}
+
+a:hover {
+    color: #1565c0;
+    text-decoration: underline;
+}
+
+body {
+    margin: 0;
+    min-width: 320px;
+    min-height: 100vh;
+    background: #fff;
+    color: #222;
+    display: block;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Inter', 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+    font-weight: 700;
+    margin-top: 0;
+    color: #222;
+}
+
+h1 {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+}
+
+h2 {
+    font-size: 2rem;
+    margin-bottom: 0.75rem;
+}
+
+h3 {
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+}
+
+h4 {
+    font-size: 1.2rem;
+    margin-bottom: 0.5rem;
+}
+
+h5 {
+    font-size: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+h6 {
+    font-size: .9rem;
+    margin-bottom: 0.5rem;
+}
+
+th {
+    background-color: #bbbbbb;
+}
+
+table {
+    width: 100%;
+    margin-bottom: 1rem;
+}
+
+table, th, td {
+    border-collapse: collapse;
+    text-align: left;
+    border: #bbbbbb;
+    border-width: 1px;
+    border-style: solid;
+}
+
+tr {
+    height: 20px;
+    padding: 0;
+}
+
+tr:nth-child(odd) {
+    background-color: #f2f2f2;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+}
+
+button, .MuiButton-root {
+    border-radius: 6px;
+    border: none;
+    padding: 0.6em 1.5em;
+    font-size: 1rem;
+    font-weight: 500;
+    font-family: inherit;
+    color: #fff;
+    cursor: pointer;
+    transition: background 0.2s, box-shadow 0.2s;
+    box-shadow: 0 2px 8px rgba(25, 118, 210, 0.08);
+}
+
+button:hover, .MuiButton-root:hover {
+    background-color: #1565c0;
+}
+
+.MuiPaper-root {
+    border-radius: 10px;
+}
+
+.MuiAppBar-root {
+    background: #fff;
+    color: #222;
+    box-shadow: 0 2px 8px rgba(25, 118, 210, 0.06);
+}
+
+.MuiTableCell-body {
+    padding: 1px;
+}
+
+.MuiToolbar-root {
+    min-height: 64px;
+}
+
+.MuiMenu-paper {
+    border-radius: 8px;
+}
+
+.MuiListItem-root {
+    border-radius: 6px;
+}
+
+.MuiTooltip-tooltip {
+    font-size: 0.95rem;
+    padding: 0.7em 1em;
+}
+
+.editor__code {
+    background-color: rgb(240, 242, 245);
+    font-family: Menlo, Consolas, Monaco, monospace;
+    display: block;
+    padding: 8px 8px 8px 52px;
+    line-height: 1.53;
+    font-size: 13px;
+    margin: 0;
+    margin-top: 8px;
+    margin-bottom: 8px;
+    overflow-x: auto;
+    position: relative;
+    tab-size: 2;
+}
+
+.editor__code:before {
+    content: attr(data-gutter);
+    position: absolute;
+    background-color: #eee;
+    left: 0;
+    top: 0;
+    border-right: 1px solid #ccc;
+    padding: 8px;
+    color: #777;
+    white-space: pre-wrap;
+    text-align: right;
+    min-width: 25px;
+}
+
+.editor__tokenComment {
+    color: slategray;
+}
+
+.editor__tokenDeleted {
+    border-image: linear-gradient(to right, #ffcecb 50%, #ffebe9 50%) fill 0/0/0 100vw;
+}
+
+.editor__tokenInserted {
+    border-image: linear-gradient(to right, #aceebb 50%, #dafbe1 50%) fill 0/0/0 100vw;
+}
+
+.editor__tokenUnchanged {
+    border-image: linear-gradient(to right, #ddd 50%, #f0f2f5 50%) fill 0/0/0 100vw;
+}
+
+.editor__tokenPunctuation {
+    color: #999;
+}
+
+.editor__tokenProperty {
+    color: #905;
+}
+
+.editor__tokenSelector {
+    color: #690;
+}
+
+.editor__tokenOperator {
+    color: #9a6e3a;
+}
+
+.editor__tokenAttr {
+    color: #07a;
+}
+
+.editor__tokenVariable {
+    color: #e90;
+}
+
+.editor__tokenFunction {
+    color: #dd4a68;
+}
+
+/* Responsive padding for main content */
+@media (max-width: 900px) {
+    body {
+        padding: 0 1rem;
+    }
+}

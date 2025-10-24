@@ -1,0 +1,715 @@
+{
+  "id": "5b358285-58cd-4d1f-9ae3-ba7923d9a160",
+  "key": "content/6a96074b-f214-4500-a85f-977ef26d10cd_code-test.5b358285-58cd-4d1f-9ae3-ba7923d9a160.json",
+  "pageHeader": {
+    "title": "Code Test",
+    "id": "6a96074b-f214-4500-a85f-977ef26d10cd",
+    "stream": "general",
+    "postTemplate": "basic",
+    "categories": [
+      "general"
+    ],
+    "srcVersion": "v1752446148722",
+    "author": "JR",
+    "published_data": {
+      "id": "fbece917-514d-4903-be01-b8df5240e0e3",
+      "key": "stage/6a96074b-f214-4500-a85f-977ef26d10cd_code-test.fbece917-514d-4903-be01-b8df5240e0e3.json"
+    }
+  },
+  "pageBody": {
+    "title": "Code Test",
+    "summary": "",
+    "postdate": "2025-07-13",
+    "content": [
+      {
+        "h1": [
+          {
+            "text": "Image Test"
+          }
+        ]
+      },
+      {
+        "p": [
+          {
+            "text": "Why not use Elastic Beanstalk, if it simplifies infrastructure management?&nbsp; Elastic Beanstalk is very attractive and provides an open architecture that can be very useful for certain use cases.&nbsp; In the first approach with EC2, using Elastic BeanStalk instead of LAMP will take care of scaling, access requirements, and security.&nbsp; You get built in DevOps for deployment and many management capabilities for updating resources. &nbsp; &nbsp; &nbsp; &nbsp;"
+          }
+        ]
+      },
+      {
+        "p": [
+          {
+            "text": "Elastic Beanstalk is a great solutions set when implementing something like a LAMP stack, and only starts to get limiting when extending ones application ecosystem and attempting to share resources.&nbsp; Elastic Beanstalk has a nice set of support for containers, managing the ECS aspects for you.&nbsp; Elastic Beanstalk provides approaches to manage multiple environments or applications to coordinate application and infrastructure releases."
+          }
+        ]
+      },
+      {
+        "h3": [
+          {
+            "text": "Image"
+          }
+        ]
+      },
+      {
+        "p": [
+          {
+            "img": [
+              {
+                "src": "https://default-local-editor-164006391-content.s3.amazonaws.com/media/1752445057559_AlienBoard320x568.png",
+                "width": "323",
+                "height": "317"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "p": [
+          {
+            "text": "Image Footer"
+          }
+        ]
+      },
+      {
+        "h2": [
+          {
+            "text": "Code Test"
+          }
+        ]
+      },
+      {
+        "pre": [
+          {
+            "class": "editor__code",
+            "spellcheck": "false",
+            "data-language": "javascript",
+            "data-highlight-language": "javascript",
+            "content": [
+              {
+                "spans": [
+                  {
+                    "text": "const",
+                    "class": "editor__tokenAttr",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": " handleSelectImage ",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "=",
+                    "class": "editor__tokenOperator",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": " ",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "useCallback",
+                    "class": "editor__tokenFunction",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "(",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "(",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "url",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": ":",
+                    "class": "editor__tokenOperator",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": " string",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": ",",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": " ",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "key",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": ":",
+                    "class": "editor__tokenOperator",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": " string",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": ",",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": " width",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "?",
+                    "class": "editor__tokenOperator",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": ":",
+                    "class": "editor__tokenOperator",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": " number",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": ",",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": " height",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "?",
+                    "class": "editor__tokenOperator",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": ":",
+                    "class": "editor__tokenOperator",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": " number",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": ")",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": " ",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "=&gt;",
+                    "class": "editor__tokenOperator",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": " ",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "{",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  }
+                ]
+              },
+              {
+                "br": []
+              },
+              {
+                "spans": [
+                  {
+                    "text": "    ",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "setImageModalOpen",
+                    "class": "editor__tokenFunction",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "(",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "false",
+                    "class": "editor__tokenProperty",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": ")",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": ";",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  }
+                ]
+              },
+              {
+                "br": []
+              },
+              {
+                "spans": [
+                  {
+                    "text": "    ",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "if",
+                    "class": "editor__tokenAttr",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": " ",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "(",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "editorRef",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": ")",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": " ",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "{",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  }
+                ]
+              },
+              {
+                "br": []
+              },
+              {
+                "spans": [
+                  {
+                    "text": "        editorRef",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": ".",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "update",
+                    "class": "editor__tokenFunction",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "(",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "(",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": ")",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": " ",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "=&gt;",
+                    "class": "editor__tokenOperator",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": " ",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "{",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  }
+                ]
+              },
+              {
+                "br": []
+              },
+              {
+                "spans": [
+                  {
+                    "text": "            ",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "const",
+                    "class": "editor__tokenAttr",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": " selection ",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "=",
+                    "class": "editor__tokenOperator",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": " ",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "$getSelection",
+                    "class": "editor__tokenFunction",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "(",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": ")",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": ";",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  }
+                ]
+              },
+              {
+                "br": []
+              },
+              {
+                "spans": [
+                  {
+                    "text": "            ",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "if",
+                    "class": "editor__tokenAttr",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": " ",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "(",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "$isRangeSelection",
+                    "class": "editor__tokenFunction",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "(",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "selection",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": ")",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": ")",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": " ",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "{",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  }
+                ]
+              },
+              {
+                "br": []
+              },
+              {
+                "spans": [
+                  {
+                    "text": "                selection",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": ".",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "insertNodes",
+                    "class": "editor__tokenFunction",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "(",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "[",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "$createImageNode",
+                    "class": "editor__tokenFunction",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "(",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "{",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": " ",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "src",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": ":",
+                    "class": "editor__tokenOperator",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": " url",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": ",",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": " ",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "alt",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": ":",
+                    "class": "editor__tokenOperator",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": " key",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": ",",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": " width",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": ",",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": " height ",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "}",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": ")",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "]",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": ")",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": ";",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  }
+                ]
+              },
+              {
+                "br": []
+              },
+              {
+                "spans": [
+                  {
+                    "text": "            ",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "}",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  }
+                ]
+              },
+              {
+                "br": []
+              },
+              {
+                "spans": [
+                  {
+                    "text": "        ",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "}",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": ")",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": ";",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  }
+                ]
+              },
+              {
+                "br": []
+              },
+              {
+                "spans": [
+                  {
+                    "text": "    ",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "}",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  }
+                ]
+              },
+              {
+                "br": []
+              },
+              {
+                "spans": [
+                  {
+                    "text": "}",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": ",",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": " ",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "[",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "editorRef",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": "]",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": ")",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  },
+                  {
+                    "text": ";",
+                    "class": "editor__tokenPunctuation",
+                    "style": "white-space: pre-wrap;"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "text": "const handleSelectImage = useCallback((url: string, key: string, width?: number, height?: number) =&gt; {    setImageModalOpen(false);    if (editorRef) {        editorRef.update(() =&gt; {            const selection = $getSelection();            if ($isRangeSelection(selection)) {                selection.insertNodes([$createImageNode({ src: url, alt: key, width, height })]);            }        });    }}, [editorRef]);"
+          }
+        ]
+      },
+      {
+        "p": [
+          {
+            "text": "Footer"
+          }
+        ]
+      }
+    ]
+  }
+}
