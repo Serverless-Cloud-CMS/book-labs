@@ -1,0 +1,18 @@
+{
+  "Parameters" : {
+    "ProductionName": "CMSLab"
+  },
+  "Tags" : {
+    "Environment" : "Production"
+  },
+  "StackPolicy" : {
+    "Statement" : [
+      {
+        "Effect" : "Allow",
+        "Action" : "Update:*",
+        "Principal": "*",
+        "Resource" : "*"
+      }
+    ]
+  }
+}

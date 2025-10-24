@@ -7,3 +7,7 @@ output "code-bucket-export-name" {
 output "sns-topic-export-name" {
   value = module.shared-infra.sns-topic-export-name
 }
+
+output "deployment-prefix" {
+  value = module.cms-ci.deployment-prefix
+}

@@ -15,3 +15,12 @@ module "web-ci" {
   depends_on = [module.shared-infra]
 }
 
+# Main CMS CI Pipeline Setup
+module "cms-ci" {
+  source     = "./cms/ci"
+  repository = var.repository
+  branch     = var.branch
+  region     = var.region
+  depends_on = [module.shared-infra]
+}
+

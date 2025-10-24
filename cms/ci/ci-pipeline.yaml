@@ -1,0 +1,185 @@
+AWSTemplateFormatVersion: '2010-09-09'
+
+Parameters:
+  PipelineName:
+    Type: String
+    Description: Name of Pipeline
+  Repository:
+    Type: String
+    Description: Repository suffix, [owner]/[repo]
+  BranchName:
+    Type: String
+    Description: Branch Name for Source Trigger
+  Environment:
+    Type: String
+    Description: Environment Context for Names
+  TemplateFile:
+    Type: String
+    Description: Template File for Web Infra
+  TemplateConfigFile:
+    Type: String
+    Description: Template Config for Web Infra
+  WebSiteBucketName:
+    Type: String
+    Description: Name of Bucket to Create for Website files
+  WebStackName:
+    Type: String
+    Description: WebStack Name - Should be Unique
+
+
+Resources:
+
+  PipelineRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Statement:
+          - Action: [ 'sts:AssumeRole' ]
+            Effect: Allow
+            Principal:
+              Service: [ codepipeline.amazonaws.com ]
+        Version: '2012-10-17'
+      Path: /
+      Policies:
+        - PolicyName: DeploymentAccess
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Action:
+                  - 's3:*'
+                Effect: Allow
+                Resource:
+                  - !Sub "arn:aws:s3:::${WebSiteBucketName}/*"
+                  - !Sub "arn:aws:s3:::${WebSiteBucketName}"
+      ManagedPolicyArns:
+        - Fn::ImportValue:
+            !Sub "${Environment}-codepipeline-policy-arn"
+        - "arn:aws:iam::aws:policy/AWSCodeBuildDeveloperAccess"
+
+
+  CodeBuildRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Statement:
+          - Action: [ 'sts:AssumeRole' ]
+            Effect: Allow
+            Principal:
+              Service: [ codebuild.amazonaws.com ]
+        Version: '2012-10-17'
+      Path: /
+      ManagedPolicyArns:
+        - Fn::ImportValue:
+            !Sub "${Environment}-codebuild-policy-arn"
+
+  CINotice:
+    Type: 'AWS::CodeStarNotifications::NotificationRule'
+    Properties:
+      Name: !Sub 'CMS ${BranchName} CodePipeline Notification'
+      DetailType: FULL
+      Resource: !Sub 'arn:aws:codepipeline:${AWS::Region}:${AWS::AccountId}:${CDPipeline}'
+      EventTypeIds:
+        - codepipeline-pipeline-pipeline-execution-failed
+        - codepipeline-pipeline-pipeline-execution-started
+        - codepipeline-pipeline-pipeline-execution-succeeded
+        - codepipeline-pipeline-manual-approval-needed
+      Targets:
+        - TargetType: SNS
+          TargetAddress:
+            Fn::ImportValue:
+              !Sub "${Environment}-ci-sns-topic-arn"
+
+  CodeBuildProject:
+    Type: AWS::CodeBuild::Project
+    Properties:
+      ServiceRole: !Ref CodeBuildRole
+      Name: !Sub "${PipelineName}-build"
+      Artifacts:
+        Type: CODEPIPELINE
+      Environment:
+        Type: LINUX_CONTAINER
+        ComputeType: BUILD_GENERAL1_SMALL
+        Image: aws/codebuild/standard:5.0
+      Source:
+        Type: CODEPIPELINE
+        BuildSpec: website/buildspec.yml
+      TimeoutInMinutes: 5
+
+  CDPipeline:
+    Type: AWS::CodePipeline::Pipeline
+    Properties:
+      ArtifactStore:
+        Location:
+          Fn::ImportValue:
+            !Sub "${Environment}-ci-codepipeline-bucket"
+        Type: S3
+      DisableInboundStageTransitions: [ ]
+      Name: !Sub "${PipelineName}"
+      RoleArn: !GetAtt [ PipelineRole, Arn ]
+      Stages:
+        - Name: Source
+          Actions:
+            - Name: GitHubSrc
+              ActionTypeId:
+                Version: '1'
+                Owner: AWS
+                Category: Source
+                Provider: CodeStarSourceConnection
+              Configuration:
+                ConnectionArn: !ImportValue 'global-github-connection-arn'
+                FullRepositoryId: !Ref Repository
+                BranchName: !Ref BranchName
+                OutputArtifactFormat: "CODE_ZIP"
+              OutputArtifacts:
+                - Name: GitSource
+              RunOrder: '1'
+        - Name: Build
+          Actions:
+            - Name: BuildWebSite
+              ActionTypeId:
+                Category: Build
+                Owner: AWS
+                Provider: CodeBuild
+                Version: '1'
+              InputArtifacts:
+                - Name: GitSource
+              OutputArtifacts:
+                - Name: build
+              Configuration:
+                ProjectName: !Ref CodeBuildProject
+              RunOrder: '1'
+            - Name: CreateStack
+              ActionTypeId:
+                Category: Deploy
+                Owner: AWS
+                Provider: CloudFormation
+                Version: '1'
+              InputArtifacts:
+                - Name: GitSource
+              OutputArtifacts:
+                - Name: StackOutput
+              Configuration:
+                ActionMode: CREATE_UPDATE
+                RoleArn:
+                  Fn::ImportValue:
+                    !Sub "${Environment}-ci-cfn-role-arn"
+                Capabilities: CAPABILITY_IAM,CAPABILITY_AUTO_EXPAND
+                StackName: !Ref WebStackName
+                TemplatePath: !Sub "GitSource::${TemplateFile}"
+                TemplateConfiguration: !Sub "GitSource::${TemplateConfigFile}"
+                ParameterOverrides: !Sub '{ "WebSiteBucketName" : "${WebSiteBucketName}"}'
+              RunOrder: '2'
+            - Name: DeployWebSite
+              ActionTypeId:
+                Category: Deploy
+                Owner: AWS
+                Provider: S3
+                Version: '1'
+              InputArtifacts:
+                - Name: build
+              Configuration:
+                BucketName: !Ref WebSiteBucketName
+                Extract: true
+              RunOrder: '4'
+
+

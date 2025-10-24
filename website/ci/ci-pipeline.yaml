@@ -83,6 +83,17 @@ Resources:
               Service: [ codebuild.amazonaws.com ]
         Version: '2012-10-17'
       Path: /
+      Policies:
+        - PolicyName: DeploymentAccess
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Action:
+                  - 's3:*'
+                Effect: Allow
+                Resource:
+                  - !Sub "arn:aws:s3:::${WebSiteBucketName}/*"
+                  - !Sub "arn:aws:s3:::${WebSiteBucketName}"
       ManagedPolicyArns:
         - Fn::ImportValue:
             !Sub "${Environment}-codebuild-policy-arn"

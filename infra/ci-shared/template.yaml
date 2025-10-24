@@ -52,6 +52,11 @@ Resources:
                 Resource:
                   - !Sub "arn:aws:s3:::cms-*"
               - Action:
+                  - "cloudfront:*"
+                Effect: Allow
+                Resource:
+                  - !Sub "arn:aws:cloudfront::${AWS::AccountId}:*"
+              - Action:
                   - "iam:GetRole"
                   - "iam:PassRole"
                   - "iam:CreateRole"

@@ -1,0 +1,93 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Static Web Site CF Template
+
+Parameters:
+  ProductionName:
+    Type: String
+  WebSiteBucketName:
+    Type: String
+
+Resources:
+
+  SitePublishBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Ref WebSiteBucketName
+      AccessControl: "Private"
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  WebSiteCloudFrontOriginIdentity:
+    Type: AWS::CloudFront::CloudFrontOriginAccessIdentity
+    Properties:
+      CloudFrontOriginAccessIdentityConfig:
+        Comment: !Sub "${ProductionName}SiteCFUser"
+
+  WebSiteCloudFront:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Comment: !Sub "Static ${ProductionName} Web Distro"
+        Enabled: true
+        PriceClass: "PriceClass_100"
+        ViewerCertificate:
+          CloudFrontDefaultCertificate: true
+        DefaultCacheBehavior:
+          AllowedMethods:
+            - HEAD
+            - GET
+          CachedMethods:
+            - HEAD
+            - GET
+          Compress: false
+          DefaultTTL: 300
+          ForwardedValues:
+            QueryString: true
+          MaxTTL: 2664000
+          SmoothStreaming: false
+          TargetOriginId: !Sub "S3-${ProductionName}-origin"
+          ViewerProtocolPolicy: allow-all
+        DefaultRootObject: index.html
+        Origins:
+          - DomainName: !GetAtt SitePublishBucket.DomainName
+            Id: !Sub "S3-${ProductionName}-origin"
+            S3OriginConfig:
+              OriginAccessIdentity: !Sub
+                - origin-access-identity/cloudfront/${identity}
+                - {identity: !Ref WebSiteCloudFrontOriginIdentity}
+      Tags:
+        - Key: "Environment"
+          Value: "Production"
+        - Key: "ReleaseContext"
+          Value: !Ref ProductionName
+
+
+  SiteBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref SitePublishBucket
+      PolicyDocument:
+        Statement:
+          -
+            Action:
+              - "s3:GetObject"
+            Effect: "Allow"
+            Resource:
+              Fn::Join:
+                - ""
+                -
+                  - "arn:aws:s3:::"
+                  - !Ref SitePublishBucket
+                  - "/*"
+            Principal:
+              AWS: !Sub
+                - arn:aws:iam::cloudfront:user/CloudFront Origin Access Identity ${originid}
+                - {originid: !Ref WebSiteCloudFrontOriginIdentity}
+
+Outputs:
+  ProductionWebSite:
+    Description: "CloudFront Distro"
+    Value: !GetAtt WebSiteCloudFront.DomainName
