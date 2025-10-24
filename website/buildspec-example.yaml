@@ -1,0 +1,14 @@
+version: 0.2
+
+phases:
+  install:
+    commands:
+      - echo Installing Libraries...
+  build:
+    commands:
+      - echo Testing by Pushing Files for Event Triggers
+      - touch test.txt
+      - echo "Hello Build" > test.txt
+artifacts:
+  files:
+    - test.txt

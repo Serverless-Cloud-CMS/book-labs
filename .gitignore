@@ -25,7 +25,10 @@
 plan.*
 terraform*
 *.toml
+
 .local
+.env.local
+.env*
 
 build/
 build/*

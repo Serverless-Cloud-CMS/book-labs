@@ -1,0 +1,153 @@
+AWSTemplateFormatVersion: '2010-09-09'
+
+Parameters:
+  Email:
+    Type: String
+    NoEcho: true
+  Environment:
+    Type: String
+
+Resources:
+  CodePipelineBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: "Delete"
+    Properties:
+      BucketName: !Sub "cms-artifacts-${Environment}-${AWS::AccountId}-${AWS::Region}"
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: 'AES256'
+      VersioningConfiguration:
+        Status: Enabled
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+
+  CIPipelineBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket:
+        Ref: CodePipelineBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Action:
+              - 's3:*'
+            Effect: Allow
+            Principal:
+              Service: [serverlessrepo.amazonaws.com,codebuild.amazonaws.com]
+            Resource: !Sub "arn:aws:s3:::${CodePipelineBucket}/*"
+
+
+  SharedCIPolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Action:
+              - 'codecommit:GetRepository'
+              - 'codecommit:GitPull'
+              - 'sns:Publish'
+            Effect: Allow
+            Resource: '*'
+          - Action:
+              - 'iam:PassRole'
+            Effect: Allow
+            Resource: !Sub "arn:aws:iam::${AWS::AccountId}:role/cms-*"
+          - Action:
+              - 's3:*'
+            Effect: Allow
+            Resource:
+              - !Sub "arn:aws:s3:::${CodePipelineBucket}/*"
+              - !Sub "arn:aws:s3:::${CodePipelineBucket}"
+          - Action:
+              - 'codestar-connections:UseConnection'
+            Effect: Allow
+            Resource: !ImportValue 'global-github-connection-arn'
+
+
+  SharedBuildPolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Action:
+              - 's3:*'
+            Effect: Allow
+            Resource:
+              - !Sub "arn:aws:s3:::${CodePipelineBucket}/*"
+              - !Sub "arn:aws:s3:::${CodePipelineBucket}"
+          - Action:
+              - 'logs:*'
+            Effect: Allow
+            Resource: "*"
+
+
+
+  CodePipelineSNSTopic:
+    Type: AWS::SNS::Topic
+    Properties:
+      Subscription:
+        - Endpoint: !Ref Email
+          Protocol: email
+
+  CodePipelinePolicy:
+    Type: 'AWS::SNS::TopicPolicy'
+    Properties:
+      PolicyDocument:
+        Version: 2012-10-17
+        Statement:
+          - Action:
+              - 'SNS:GetTopicAttributes'
+              - 'SNS:SetTopicAttributes'
+              - 'SNS:AddPermission'
+              - 'SNS:RemovePermission'
+              - 'SNS:DeleteTopic'
+              - 'SNS:Subscribe'
+              - 'SNS:ListSubscriptionsByTopic'
+              - 'SNS:Publish'
+              - 'SNS:Receive'
+            Sid: 'AWS_publish'
+            Principal:
+              AWS: "*"
+            Effect: Allow
+            Resource: !Ref CodePipelineSNSTopic
+            Condition:
+              StringEquals:
+                AWS:SourceOwner: !Sub '${AWS::AccountId}'
+          - Action:
+              - 'SNS:Publish'
+            Sid: 'AWSCodeStarNotifications_publish'
+            Principal:
+              Service:
+                - codestar-notifications.amazonaws.com
+            Effect: Allow
+            Resource: !Ref CodePipelineSNSTopic
+      Topics:
+        - !Ref CodePipelineSNSTopic
+
+Outputs:
+  CodePipelineBucket:
+    Value: !Ref CodePipelineBucket
+    Description: Pipeline Bucket
+    Export:
+      Name: !Sub "${Environment}-ci-codepipeline-bucket"
+  SNSSharedTopicArn:
+    Value: !Ref CodePipelineSNSTopic
+    Description: Pipeline SNS Topic
+    Export:
+      Name: !Sub "${Environment}-ci-sns-topic-arn"
+  SharedBuildPolicyArn:
+    Value: !Ref SharedBuildPolicy
+    Description: Pipeline SharedBuildPolicy
+    Export:
+      Name: !Sub "${Environment}-codebuild-policy-arn"
+  SharedCIPolicyArn:
+    Value: !Ref SharedCIPolicy
+    Description: Pipeline Shared CI Policy
+    Export:
+      Name: !Sub "${Environment}-codepipeline-policy-arn"

@@ -19,6 +19,12 @@ Resources:
               - !Sub "arn:aws:s3:::cms-artifacts-*-${AWS::AccountId}*"
               - !Sub "arn:aws:s3:::cms-terraform-${AWS::AccountId}-${AWS::Region}"
               - !Sub "arn:aws:s3:::cms-terraform-${AWS::AccountId}-${AWS::Region}/*"
+              - "arn:aws:s3:::cms-*-app-pipeline*/*"
+              - "arn:aws:s3:::cms-*-app-pipeline*"
+              - "arn:aws:s3:::cms-*-pipeline-*-staticsite"
+              - "arn:aws:s3:::cms-*-pipeline-*-staticsite/*"
+              - "arn:aws:s3:::cms-*-local-editor-*-content"
+              - "arn:aws:s3:::cms-*-local-editor-*-content/*"
           - Action:
               - "cloudformation:CreateStack"
               - "cloudformation:UpdateStack"

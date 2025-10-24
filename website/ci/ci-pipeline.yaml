@@ -1,0 +1,123 @@
+AWSTemplateFormatVersion: '2010-09-09'
+
+Parameters:
+  PipelineName:
+    Type: String
+  Repository:
+    Type: String
+  BranchName:
+    Type: String
+  Environment:
+    Type: String
+
+Resources:
+  PipelineRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub "cms-${PipelineName}-pipeline"
+      AssumeRolePolicyDocument:
+        Statement:
+          - Action: ['sts:AssumeRole']
+            Effect: Allow
+            Principal:
+              Service: [codepipeline.amazonaws.com]
+        Version: '2012-10-17'
+      Path: /
+      ManagedPolicyArns:
+        - Fn::ImportValue:
+            !Sub "${Environment}-codepipeline-policy-arn"
+        - "arn:aws:iam::aws:policy/AWSCodeBuildDeveloperAccess"
+
+  CodeBuildProject:
+    Type: AWS::CodeBuild::Project
+    Properties:
+      ServiceRole: !Ref CodeBuildRole
+      Name: !Sub "${PipelineName}-build"
+      Artifacts:
+        Type: CODEPIPELINE
+      Environment:
+        Type: LINUX_CONTAINER
+        ComputeType: BUILD_GENERAL1_SMALL
+        Image: aws/codebuild/standard:5.0
+      Source:
+        Type: CODEPIPELINE
+        BuildSpec: website/buildspec-example.yaml
+      TimeoutInMinutes: 5
+
+  CodeBuildRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub "${PipelineName}-codebuild"
+      AssumeRolePolicyDocument:
+        Statement:
+          - Action: [ 'sts:AssumeRole' ]
+            Effect: Allow
+            Principal:
+              Service: [ codebuild.amazonaws.com ]
+        Version: '2012-10-17'
+      Path: /
+      ManagedPolicyArns:
+        - Fn::ImportValue:
+            !Sub "${Environment}-codebuild-policy-arn"
+
+  CINotice:
+    Type: 'AWS::CodeStarNotifications::NotificationRule'
+    Properties:
+      Name: !Sub 'CMS ${BranchName} CodePipeline'
+      DetailType: FULL
+      Resource: !Sub 'arn:aws:codepipeline:${AWS::Region}:${AWS::AccountId}:${CDPipeline}'
+      EventTypeIds:
+        - codepipeline-pipeline-pipeline-execution-failed
+        - codepipeline-pipeline-pipeline-execution-started
+        - codepipeline-pipeline-pipeline-execution-succeeded
+        - codepipeline-pipeline-manual-approval-needed
+      Targets:
+        - TargetType: SNS
+          TargetAddress:
+            Fn::ImportValue:
+              !Sub "${Environment}-ci-sns-topic-arn"
+
+  CDPipeline:
+    Type: AWS::CodePipeline::Pipeline
+    Properties:
+      ArtifactStore:
+        Location:
+          Fn::ImportValue:
+            !Sub "${Environment}-ci-codepipeline-bucket"
+        Type: S3
+      DisableInboundStageTransitions: []
+      Name: !Sub "${PipelineName}"
+      RoleArn: !GetAtt [PipelineRole, Arn]
+      PipelineType: 'V1'
+      Stages:
+        - Name: Source
+          Actions:
+            - Name: GitHubSrc
+              ActionTypeId:
+                Version: '1'
+                Owner: AWS
+                Category: Source
+                Provider: CodeStarSourceConnection
+              Configuration:
+                ConnectionArn:  !ImportValue 'global-github-connection-arn'
+                FullRepositoryId: !Ref Repository
+                BranchName: !Ref BranchName
+                OutputArtifactFormat: "CODE_ZIP"
+              OutputArtifacts:
+                - Name: GitSource
+              RunOrder: '1'
+        - Name: Build
+          Actions:
+            - Name: BuildExample
+              ActionTypeId:
+                Category: Build
+                Owner: AWS
+                Provider: CodeBuild
+                Version: '1'
+              InputArtifacts:
+                - Name: GitSource
+              OutputArtifacts:
+                - Name: build
+              Configuration:
+                ProjectName: !Ref CodeBuildProject
+              RunOrder: '1'
