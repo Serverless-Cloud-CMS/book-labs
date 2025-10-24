@@ -1,0 +1,16 @@
+version: 0.2
+
+phases:
+  install:
+    commands:
+      - echo Installing Libraries...
+  build:
+    commands:
+      - echo Build started on `date`
+      - mkdir build
+      - cp $CODEBUILD_SRC_DIR/website/src/index.html build/.
+      - echo Build completed on `date`
+artifacts:
+  files:
+    - "**/*"
+  base-directory: build

@@ -9,9 +9,9 @@ module "shared-infra" {
 
 # Create the CI/CD pipeline for the website
 module "web-ci" {
-  depends_on = [module.shared-infra]
   source     = "./website/ci"
   repository = var.repository
   branch     = var.branch
+  depends_on = [module.shared-infra]
 }
 

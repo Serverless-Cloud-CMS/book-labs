@@ -27,5 +27,7 @@ fi
 
 . .local
 export TF_VAR_branch=$(git branch |grep "*"| awk '{print $2}')
+WRKSPC=$(terraform workspace list|grep "*"| awk '{print $2}')
+echo "Using Terraform Workspace ${WRKSPC}"
 echo "Using Branch ${TF_VAR_branch}"
 echo "Init Configuration Setup in .local file.  Run terraform init to use the configuration.  Only the Bucket for state is required!"

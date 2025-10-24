@@ -12,3 +12,11 @@ variable "repository" {
   description = "The repository URL for the source code"
 }
 
+variable "region" {
+  default = "us-east-1"
+  type    = string
+  validation {
+    condition     = contains(["us-east-1", "us-west-2", "eu-west-1"], var.region)
+    error_message = "Region must be one of us-east-1, us-west-2, or eu-west-1"
+  }
+}

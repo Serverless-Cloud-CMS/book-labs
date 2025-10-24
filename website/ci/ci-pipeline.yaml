@@ -3,12 +3,28 @@ AWSTemplateFormatVersion: '2010-09-09'
 Parameters:
   PipelineName:
     Type: String
+    Description: Name of Pipeline
   Repository:
     Type: String
+    Description: Repository suffix, [owner]/[repo]
   BranchName:
     Type: String
+    Description: Branch Name for Source Trigger
   Environment:
     Type: String
+    Description: Environment Context for Names
+  TemplateFile:
+    Type: String
+    Description: Template File for Web Infra
+  TemplateConfigFile:
+    Type: String
+    Description: Template Config for Web Infra
+  WebSiteBucketName:
+    Type: String
+    Description: Name of Bucket to Create for Website files
+  WebStackName:
+    Type: String
+    Description: WebStack Name - Should be Unique
 
 Resources:
   PipelineRole:
@@ -23,6 +39,17 @@ Resources:
               Service: [codepipeline.amazonaws.com]
         Version: '2012-10-17'
       Path: /
+      Policies:
+        - PolicyName: DeploymentAccess
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Action:
+                  - 's3:*'
+                Effect: Allow
+                Resource:
+                  - !Sub "arn:aws:s3:::${WebSiteBucketName}/*"
+                  - !Sub "arn:aws:s3:::${WebSiteBucketName}"
       ManagedPolicyArns:
         - Fn::ImportValue:
             !Sub "${Environment}-codepipeline-policy-arn"
@@ -41,7 +68,7 @@ Resources:
         Image: aws/codebuild/standard:5.0
       Source:
         Type: CODEPIPELINE
-        BuildSpec: website/buildspec-example.yaml
+        BuildSpec: website/buildspec.yml
       TimeoutInMinutes: 5
 
   CodeBuildRole:
@@ -108,7 +135,7 @@ Resources:
               RunOrder: '1'
         - Name: Build
           Actions:
-            - Name: BuildExample
+            - Name: BuildTestWebSite
               ActionTypeId:
                 Category: Build
                 Owner: AWS
@@ -121,3 +148,63 @@ Resources:
               Configuration:
                 ProjectName: !Ref CodeBuildProject
               RunOrder: '1'
+            - Name: CreateStack
+              ActionTypeId:
+                Category: Deploy
+                Owner: AWS
+                Provider: CloudFormation
+                Version: '1'
+              InputArtifacts:
+                - Name: GitSource
+              OutputArtifacts:
+                - Name: StackOutput
+              Configuration:
+                ActionMode: REPLACE_ON_FAILURE
+                RoleArn:
+                  Fn::ImportValue:
+                    !Sub "${Environment}-ci-cfn-role-arn"
+                Capabilities: CAPABILITY_IAM,CAPABILITY_AUTO_EXPAND
+                StackName: !Ref WebStackName
+                TemplatePath: !Sub "GitSource::${TemplateFile}"
+                TemplateConfiguration: !Sub "GitSource::${TemplateConfigFile}"
+                ParameterOverrides: !Sub '{ "WebSiteBucketName" : "${WebSiteBucketName}"}'
+              RunOrder: '2'
+            - Name: DeployWebSite
+              ActionTypeId:
+                Category: Deploy
+                Owner: AWS
+                Provider: S3
+                Version: '1'
+              InputArtifacts:
+                - Name: build
+              Configuration:
+                BucketName: !Ref WebSiteBucketName
+                Extract: true
+              RunOrder: '4'
+        - Name: CleanUpResources
+          Actions:
+            - Name: ApproveTestStack
+              ActionTypeId:
+                Category: Approval
+                Owner: AWS
+                Provider: Manual
+                Version: '1'
+              Configuration:
+                NotificationArn:
+                  Fn::ImportValue:
+                    !Sub "${Environment}-ci-sns-topic-arn"
+                CustomData: !Sub 'Do you want to delete the ${WebStackName} stack?'
+              RunOrder: '1'
+            - Name: DeleteTestStack
+              ActionTypeId:
+                Category: Deploy
+                Owner: AWS
+                Provider: CloudFormation
+                Version: '1'
+              Configuration:
+                ActionMode: DELETE_ONLY
+                RoleArn:
+                  Fn::ImportValue:
+                    !Sub "${Environment}-ci-cfn-role-arn"
+                StackName: !Ref WebStackName
+              RunOrder: '2'

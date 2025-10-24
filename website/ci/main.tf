@@ -18,10 +18,14 @@ resource "aws_cloudformation_stack" "website" {
   name          = local.namespace-id
   template_body = file("./website/ci/ci-pipeline.yaml")
   parameters = {
-    Environment  = local.env
-    PipelineName = "${local.namespace}-${var.branch}"
-    Repository   = var.repository
-    BranchName   = var.branch
+    Environment        = local.env
+    PipelineName       = "${local.namespace}-${var.branch}"
+    Repository         = var.repository
+    BranchName         = var.branch
+    TemplateFile       = "infra/templates/static-site/s3-static-site-template.yaml"
+    TemplateConfigFile = "infra/templates/static-site/template_config.json"
+    WebSiteBucketName  = "${local.namespace-id}-staticsite"
+    WebStackName       = "${local.namespace-id}-staticsite"
   }
   tags = {
     Environment = local.env

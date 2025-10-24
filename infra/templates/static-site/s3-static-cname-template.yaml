@@ -1,0 +1,82 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: "CMS Static Site Example Template"
+
+Parameters:
+  Hostname:
+    Type: String
+  HostedZoneName:
+    Type: String
+  StackPrefix:
+    Type: String
+  Environment:
+    Type: String
+    Default: "test"
+
+Resources:
+  PublicSiteBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: "Delete"
+    Properties:
+      BucketName:
+        Ref:
+          Hostname
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: false
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: ObjectWriter
+      WebsiteConfiguration:
+        IndexDocument: index.html
+        ErrorDocument: 404.html
+
+  Route53Alias:
+    Type: AWS::Route53::RecordSet
+    Properties:
+      Name: !Ref Hostname
+      Type: A
+      HostedZoneName: !Ref HostedZoneName
+      AliasTarget:
+        DNSName: !GetAtt PublicSiteBucket.DomainName
+        HostedZoneId: Z2FDTNDATAQYW2
+
+
+  SiteBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket:
+        Ref:
+          PublicSiteBucket
+      PolicyDocument:
+        Id: MyPolicy
+        Statement:
+          - Sid: PublicReadForGetBucketObjects
+            Effect: Allow
+            Principal: '*'
+            Action: 's3:GetObject'
+            Resource:
+              Fn::Join:
+                - ''
+                - - 'arn:aws:s3:::'
+                  -
+                    Ref:
+                      PublicSiteBucket
+                  - /*
+Outputs:
+  WebsiteURL:
+    Value: !GetAtt PublicSiteBucket.WebsiteURL
+    Description: URL for website hosted on S3
+  StackBucketPrefix:
+    Value:
+      Ref:
+        Hostname
+    Description: Website Parameter
+  WebStackName:
+    Value:
+      Ref:
+        AWS::StackName
+    Description: Web Stack Name
+  PublishBucket:
+    Value:
+      Fn::Sub:
+        "${PublicSiteBucket}-data"
+    Description: URL for website hosted on S3

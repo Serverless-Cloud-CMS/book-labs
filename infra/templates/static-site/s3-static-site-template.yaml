@@ -1,0 +1,67 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: "CMS Static Site Example Template"
+
+Parameters:
+  WebSiteBucketName:
+    Type: String
+  Environment:
+    Type: String
+    Default: "test"
+
+Resources:
+  PublicSiteBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: "Delete"
+    Properties:
+      BucketName:
+        Ref:
+          WebSiteBucketName
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: false
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: ObjectWriter
+      WebsiteConfiguration:
+        IndexDocument: index.html
+        ErrorDocument: 404.html
+
+  SiteBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket:
+        Ref:
+          PublicSiteBucket
+      PolicyDocument:
+        Id: MyPolicy
+        Statement:
+          - Sid: PublicReadForGetBucketObjects
+            Effect: Allow
+            Principal: '*'
+            Action: 's3:GetObject'
+            Resource:
+              Fn::Join:
+                - ''
+                - - 'arn:aws:s3:::'
+                  -
+                    Ref:
+                      PublicSiteBucket
+                  - /*
+Outputs:
+  WebSiteURL:
+    Value: !GetAtt PublicSiteBucket.WebsiteURL
+    Description: URL for website hosted on S3
+  StackBucketPrefix:
+    Value:
+      Ref:
+        WebSiteBucketName
+    Description: Website Parameter
+  WebStackName:
+    Value:
+      Ref:
+        AWS::StackName
+    Description: Web Stack Name
+  PublishBucket:
+    Value:
+      Fn::Sub:
+        "${PublicSiteBucket}-data"
+    Description: URL for website hosted on S3

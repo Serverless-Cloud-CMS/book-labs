@@ -25,6 +25,61 @@ Resources:
         IgnorePublicAcls: true
         RestrictPublicBuckets: true
 
+  CFNRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub "cms-${Environment}-cfn-role"
+      AssumeRolePolicyDocument:
+        Statement:
+          - Action: ['sts:AssumeRole']
+            Effect: Allow
+            Principal:
+              Service: [cloudformation.amazonaws.com]
+        Version: '2012-10-17'
+      Path: /
+      Policies:
+        - PolicyName: CloudFormationRole
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Action:
+                  - "cloudformation:*"
+                Effect: Allow
+                Resource: !Sub "arn:aws:cloudformation:*:${AWS::AccountId}:stack/cms-*"
+              - Action:
+                  - "s3:*"
+                Effect: Allow
+                Resource:
+                  - !Sub "arn:aws:s3:::cms-*"
+              - Action:
+                  - "iam:GetRole"
+                  - "iam:PassRole"
+                  - "iam:CreateRole"
+                  - "iam:DeleteRole"
+                  - "iam:PutRolePolicy"
+                  - "iam:AttachRolePolicy"
+                  - "iam:DeleteRolePolicy"
+                  - "iam:DetachRolePolicy"
+                Effect: Allow
+                Resource: !Sub "arn:aws:iam::${AWS::AccountId}:role/cms-*"
+              - Action:
+                  - 'iam:CreatePolicy'
+                  - 'iam:DeletePolicy'
+                  - 'iam:GetPolicy'
+                  - 'iam:ListPolicies'
+                  - 'iam:CreatePolicyVersion'
+                  - 'iam:DeletePolicyVersion'
+                  - 'iam:GetPolicyVersion'
+                  - 'iam:ListPolicyVersions'
+                Effect: Allow
+                Resource: !Sub "arn:aws:iam::${AWS::AccountId}:policy/cms-*"
+              - Action:
+                  - "iam:CreateUser"
+                  - "iam:DeleteUser"
+                Effect: Deny
+                Resource: '*'
+
+
   CIPipelineBucketPolicy:
     Type: AWS::S3::BucketPolicy
     Properties:
@@ -50,6 +105,7 @@ Resources:
           - Action:
               - 'codecommit:GetRepository'
               - 'codecommit:GitPull'
+              - "cloudformation:*"
               - 'sns:Publish'
             Effect: Allow
             Resource: '*'
@@ -151,3 +207,9 @@ Outputs:
     Description: Pipeline Shared CI Policy
     Export:
       Name: !Sub "${Environment}-codepipeline-policy-arn"
+  CFNRoleShared:
+    Value: !GetAtt CFNRole.Arn
+    Description: CloudFormation Role for Pipeline
+    Export:
+      Name: !Sub "${Environment}-ci-cfn-role-arn"
+
