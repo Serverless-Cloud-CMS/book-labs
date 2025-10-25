@@ -33,3 +33,11 @@ module "editor-local-ci" {
   depends_on = [module.shared-infra]
 }
 
+# Create the CI/CD pipeline for the Lambda Services
+module "services-ci" {
+  source = "./services/ci"
+  repository = var.repository
+  branch = "lab8"
+  depends_on = [module.shared-infra]
+}
+

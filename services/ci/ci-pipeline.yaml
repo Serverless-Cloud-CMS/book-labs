@@ -1,0 +1,145 @@
+AWSTemplateFormatVersion: '2010-09-09'
+
+Parameters:
+  Repository:
+    Type: String
+  BranchName:
+    Type: String
+  AppRoot:
+    Type: String
+  PipelineName:
+    Type: String
+  Environment:
+    Type: String
+
+Resources:
+
+  PipelineRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub "${PipelineName}-pipeline-role"
+      AssumeRolePolicyDocument:
+        Statement:
+          - Action: ['sts:AssumeRole']
+            Effect: Allow
+            Principal:
+              Service: [codepipeline.amazonaws.com]
+        Version: '2012-10-17'
+      Path: /
+      ManagedPolicyArns:
+        - Fn::ImportValue:
+            !Sub "${Environment}-codepipeline-policy-arn"
+        - "arn:aws:iam::aws:policy/AWSCodeBuildDeveloperAccess"
+
+  CodeBuildRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub "${PipelineName}-codebuild"
+      AssumeRolePolicyDocument:
+        Statement:
+          - Action: ['sts:AssumeRole']
+            Effect: Allow
+            Principal:
+              Service: [codebuild.amazonaws.com]
+        Version: '2012-10-17'
+      Path: /
+      Policies:
+        - PolicyName: ServerlessAccess
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Action:
+                  - "serverlessrepo:*"
+                Effect: Allow
+                Resource: !Sub "arn:aws:serverlessrepo:${AWS::Region}:${AWS::AccountId}:applications/*"
+      ManagedPolicyArns:
+        - Fn::ImportValue:
+            !Sub "${Environment}-codebuild-policy-arn"
+
+  CodeBuildProject:
+    Type: AWS::CodeBuild::Project
+    Properties:
+      ServiceRole: !Ref CodeBuildRole
+      Name: !Sub "${PipelineName}-buildAndPublish"
+      Artifacts:
+        Type: CODEPIPELINE
+      Environment:
+        Type: LINUX_CONTAINER
+        ComputeType: BUILD_GENERAL1_SMALL
+        Image: aws/codebuild/standard:5.0
+        EnvironmentVariables:
+          - Name: APP_ROOT
+            Value: !Ref AppRoot
+          - Name: REGION
+            Value: !Ref AWS::Region
+          - Name: CODE_BUCKET
+            Value:
+              Fn::ImportValue:
+                !Sub '${Environment}-ci-codepipeline-bucket'
+      Source:
+        Type: CODEPIPELINE
+        BuildSpec: services/ci/buildspec-package.yml
+      TimeoutInMinutes: 5
+
+
+  CINotice:
+    Type: 'AWS::CodeStarNotifications::NotificationRule'
+    Properties:
+      Name: !Sub '${BranchName} ${PipelineName} Notification'
+      DetailType: FULL
+      Resource: !Sub 'arn:aws:codepipeline:${AWS::Region}:${AWS::AccountId}:${CIPipeline}'
+      EventTypeIds:
+        - codepipeline-pipeline-pipeline-execution-failed
+        - codepipeline-pipeline-pipeline-execution-started
+        - codepipeline-pipeline-pipeline-execution-succeeded
+        - codepipeline-pipeline-manual-approval-needed
+      Targets:
+        - TargetType: SNS
+          TargetAddress:
+            Fn::ImportValue:
+              !Sub "${Environment}-ci-sns-topic-arn"
+
+  CIPipeline:
+    Type: AWS::CodePipeline::Pipeline
+    Properties:
+      ArtifactStore:
+        Location:
+          Fn::ImportValue:
+            !Sub "${Environment}-ci-codepipeline-bucket"
+        Type: S3
+      DisableInboundStageTransitions: [ ]
+      Name: !Sub "${PipelineName}"
+      RoleArn: !GetAtt [ PipelineRole, Arn ]
+      PipelineType: 'V1'
+      Stages:
+        - Name: Source
+          Actions:
+            - Name: GitHubSrc
+              ActionTypeId:
+                Version: '1'
+                Owner: AWS
+                Category: Source
+                Provider: CodeStarSourceConnection
+              Configuration:
+                ConnectionArn: !ImportValue 'global-github-connection-arn'
+                FullRepositoryId: !Ref Repository
+                BranchName: !Ref BranchName
+                OutputArtifactFormat: "CODE_ZIP"
+              OutputArtifacts:
+                - Name: GitSource
+              RunOrder: '1'
+        - Name: BuildAndPublishSAM
+          Actions:
+            - Name: BuildSAM
+              ActionTypeId:
+                Category: Build
+                Owner: AWS
+                Provider: CodeBuild
+                Version: '1'
+              InputArtifacts:
+                - Name: GitSource
+              OutputArtifacts:
+                - Name: build
+              Configuration:
+                ProjectName: !Ref CodeBuildProject
+              RunOrder: '1'

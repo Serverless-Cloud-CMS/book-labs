@@ -1,0 +1,2 @@
+{"event":"PutObject","post": {"id": "openstudio.json","bucket":"net.technomason.local.publish","key": "ready-to-publish/openstudio.json","version":"0123456789abcdef0123456789abcdef"},
+  "ticket":{"status":"Done","ticket":"CMS-2"}}

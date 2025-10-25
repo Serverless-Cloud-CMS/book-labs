@@ -1,0 +1,40 @@
+{
+  "id": "d6619cb1-5f29-4ce1-b590-f137167ff252",
+  "template": "basic",
+  "title": "ContentTrie Test - All HTML Elements",
+  "category": "general",
+  "published": true,
+  "released": false,
+  "postInfo": {
+    "author": "Test Author",
+    "posted": "2025-08-07"
+  },
+  "content": {
+    "type": "html",
+    "body": "<p class=\"editor-paragraph\">This is a paragraph element</p><h1 class=\"editor-heading-h1\">Heading 1</h1><h2 class=\"editor-heading-h2\">Heading 2</h2><h3 class=\"editor-heading-h3\">Heading 3</h3><h4 class=\"editor-heading-h4\">Heading 4</h4><h5 class=\"editor-heading-h5\">Heading 5</h5><b>Bold text</b><p>Paragraph with <strong>strong text</strong> that should be removed</p><p>Paragraph with <span>span text</span> that should be removed</p><ul><li>Unordered list item 1</li><li>Unordered list item 2</li></ul><ol><li>Ordered list item 1</li><li>Ordered list item 2</li></ol><p>Paragraph with <a href=\"https://example.com\">link</a></p><pre class=\"editor__code\" data-language=\"javascript\">function example() {\n  console.log('This is a code block');\n}</pre><p>Paragraph with <i>italic text</i></p><img src=\"media/test-image.jpg\" alt=\"Test Image\" width=\"300\" height=\"200\"><table><thead><tr><th>Header 1</th><th>Header 2</th></tr></thead><tbody><tr><td>Cell 1</td><td>Cell 2</td></tr><tr><td>Cell 3</td><td>Cell 4</td></tr></tbody></table>"
+  },
+  "media": [
+    {
+      "name": "Test Image",
+      "description": "A test image for ContentTrie",
+      "type": "image",
+      "order": 1,
+      "tags": ["test"],
+      "key": "media/test-image.jpg"
+    }
+  ],
+  "postKey": "ContentTrieTest",
+  "src": "stage/ContentTrieTest.json",
+  "published_data": {
+    "id": "1fd19540-d98e-4dc2-97cd-574455873d29",
+    "key": "published/ContentTrieTest.1fd19540-d98e-4dc2-97cd-574455873d29.json"
+  },
+  "srcVersion": "Gb5OTgYmGpUrcu2SYek_dMsIHGEyI.vh",
+  "key": "published/ContentTrieTest.1fd19540-d98e-4dc2-97cd-574455873d29.json",
+  "source": {
+    "key": "published/transformed/ContentTrieTest.e39f6766-a5c5-4b03-8981-85b8d02553cf.json"
+  },
+  "preview": {
+    "catalogEntryUri": "/#/post/%2Fdata%2Fcatalog%2Fcontent%2FContentTrieTest.e39f6766-a5c5-4b03-8981-85b8d02553cf.Gb5OTgYmGpUrcu2SYek_dMsIHGEyI.vh"
+  }
+}

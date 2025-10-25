@@ -1,0 +1,2 @@
+{"transform":{"ContentTransformStatus":"Content Transform Success","event":"PutObject","post":{"key":"ready-to-publish/blog_post.json","bucket":"local-1546220469-publish-content","name":"PutObject"}},
+  "ticket":{"status":"Done","ticket":"CMS-2"}}

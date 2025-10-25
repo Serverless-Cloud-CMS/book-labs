@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    "target": "ES6",
+    "strict": true,
+    "noEmit": false,
+    "preserveConstEnums": true,
+    "sourceMap": false,
+    "module": "ES6",
+    "moduleResolution": "node",
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "isolatedModules": false,
+    "rootDir": "src",
+    "paths": {
+      "./ContentTrie.js": [
+        "./ContentTrie"
+      ],
+      "./CatalogEntry.js": ["./CatalogEntry"],
+      "./PostFactory.js": ["./PostFactory"],
+      "./IDataAccessObject.js": ["./IDataAccessObject"]
+    },
+    "outDir": "../services/shared/dist"
+  },
+  "include": ["*.ts", "**/*.ts","*.js"],
+  "exclude": ["node_modules", "dist"]
+}

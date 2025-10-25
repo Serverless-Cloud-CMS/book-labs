@@ -1,0 +1,40 @@
+{
+  "id": "d6619cb1-5f29-4ce1-b590-f137167ff252",
+  "template": "basic",
+  "title": "Editor Updates",
+  "category": "general",
+  "published": true,
+  "released": false,
+  "postInfo": {
+    "author": "JR",
+    "posted": "2025-01-30"
+  },
+  "content": {
+    "type": "html",
+    "body": "<p class=\"editor-paragraph\" dir=\"ltr\"><span style=\"white-space: pre-wrap;\">A Test of Content Types</span></p><h1 class=\"editor-heading-h1\" dir=\"ltr\"><span style=\"white-space: pre-wrap;\">Heading 1</span></h1><h2 class=\"editor-heading-h2\" dir=\"ltr\"><span style=\"white-space: pre-wrap;\">Heading 2</span></h2><h3 class=\"editor-heading-h3\" dir=\"ltr\"><span style=\"white-space: pre-wrap;\">Heading 3</span></h3><h4 class=\"editor-heading-h4\" dir=\"ltr\"><span style=\"white-space: pre-wrap;\">Heading 4</span></h4><h5 class=\"editor-heading-h5\" dir=\"ltr\"><span style=\"white-space: pre-wrap;\">Heading 5</span></h5><p class=\"editor-paragraph\"><br></p><table class=\"EditorTheme__table\"><colgroup><col><col><col></colgroup><tbody><tr><th class=\"EditorTheme__tableCell EditorTheme__tableCellHeader\" style=\"border: 1px solid black; width: 75px; vertical-align: top; text-align: start; background-color: rgb(242, 243, 245);\"><p class=\"editor-paragraph\" dir=\"ltr\"><span style=\"white-space: pre-wrap;\">Row Heading</span></p></th><th class=\"EditorTheme__tableCell EditorTheme__tableCellHeader\" style=\"border: 1px solid black; width: 75px; vertical-align: top; text-align: start; background-color: rgb(242, 243, 245);\"><p class=\"editor-paragraph\" dir=\"ltr\"><span style=\"white-space: pre-wrap;\">Column 1</span></p></th><th class=\"EditorTheme__tableCell EditorTheme__tableCellHeader\" style=\"border: 1px solid black; width: 75px; vertical-align: top; text-align: start; background-color: rgb(242, 243, 245);\"><p class=\"editor-paragraph\" dir=\"ltr\"><span style=\"white-space: pre-wrap;\">Column 2</span></p></th></tr><tr><th class=\"EditorTheme__tableCell EditorTheme__tableCellHeader\" style=\"border: 1px solid black; width: 75px; vertical-align: top; text-align: start; background-color: rgb(242, 243, 245);\"><p class=\"editor-paragraph\" dir=\"ltr\"><span style=\"white-space: pre-wrap;\">Row 1</span></p></th><td class=\"EditorTheme__tableCell\" style=\"border: 1px solid black; width: 75px; vertical-align: top; text-align: start;\"><p class=\"editor-paragraph\"><span style=\"white-space: pre-wrap;\">1 + 1</span></p></td><td class=\"EditorTheme__tableCell\" style=\"border: 1px solid black; width: 75px; vertical-align: top; text-align: start;\"><p class=\"editor-paragraph\"><span style=\"white-space: pre-wrap;\">1 + 2</span></p></td></tr><tr><th class=\"EditorTheme__tableCell EditorTheme__tableCellHeader\" style=\"border: 1px solid black; width: 75px; vertical-align: top; text-align: start; background-color: rgb(242, 243, 245);\"><p class=\"editor-paragraph\" dir=\"ltr\"><span style=\"white-space: pre-wrap;\">Row 2</span></p></th><td class=\"EditorTheme__tableCell\" style=\"border: 1px solid black; width: 75px; vertical-align: top; text-align: start;\"><p class=\"editor-paragraph\"><span style=\"white-space: pre-wrap;\">2 +1</span></p></td><td class=\"EditorTheme__tableCell\" style=\"border: 1px solid black; width: 75px; vertical-align: top; text-align: start;\"><p class=\"editor-paragraph\"><span style=\"white-space: pre-wrap;\">2 + 2</span></p></td></tr></tbody></table><p class=\"editor-paragraph\" dir=\"ltr\"><b><strong class=\"editor-text-bold\" style=\"white-space: pre-wrap;\">Footer After Table as Bold</strong></b></p><p class=\"editor-paragraph\" dir=\"ltr\"><i><em class=\"editor-text-italic\" style=\"white-space: pre-wrap;\">Footer After Bold as Italic</em></i></p>"
+  },
+  "media": [
+    {
+      "name": "Image 1",
+      "description": "Description 1",
+      "type": "image",
+      "order": 1,
+      "tags": ["tag1"],
+      "key": "path/to/image1.jpg"
+    }
+  ],
+  "postKey": "EditorKey",
+  "src": "stage/EditorKey.json",
+  "published_data": {
+    "id": "1fd19540-d98e-4dc2-97cd-574455873d29",
+    "key": "published/EditorKey.1fd19540-d98e-4dc2-97cd-574455873d29.json"
+  },
+  "srcVersion": "Gb5OTgYmGpUrcu2SYek_dMsIHGEyI.vh",
+  "key": "published/EditorKey.1fd19540-d98e-4dc2-97cd-574455873d29.json",
+  "source": {
+    "key": "published/transformed/EditorKey.e39f6766-a5c5-4b03-8981-85b8d02553cf.json"
+  },
+  "preview": {
+    "catalogEntryUri": "/#/post/%2Fdata%2Fcatalog%2Fcontent%2FEditorKey.e39f6766-a5c5-4b03-8981-85b8d02553cf.Gb5OTgYmGpUrcu2SYek_dMsIHGEyI.vh"
+  }
+}

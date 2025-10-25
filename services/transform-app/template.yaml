@@ -1,0 +1,65 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+
+Metadata:
+  AWS::ServerlessRepo::Application:
+    Name: cmslab-transform
+    Description: SAM Template for CMS-Transform
+    Author: "Josh Remy"
+    SpdxLicenseId: Apache-2.0
+    LicenseUrl: LICENSE
+    ReadmeUrl: README.md
+    Labels: ['cms']
+    HomePageUrl: "https://github.com/joshua-remy/cms-tutorials/services/transform-app"
+    SemanticVersion: 0.0.1
+    SourceCodeUrl: "https://github.com/joshua-remy/cms-tutorials/services/transform-app"
+
+Parameters:
+  DeploymentPrefix:
+    Type: String
+
+Description: >
+  Transform App for taking JSON or other messages and Transforming them to proper schema
+
+Globals:
+  Function:
+    Timeout: 5
+
+Resources:
+  CMSContentTransformFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      FunctionName: !Sub "${DeploymentPrefix}-transform-app"
+      Handler: index.contentTransform
+      Runtime: nodejs20.x
+      Layers:
+        - !Ref DataLayer
+      Policies:
+        - AWSLambdaExecute # Managed Policy
+    Metadata: # Manage esbuild properties
+      BuildMethod: esbuild
+      BuildProperties:
+        Format: esm
+        Minify: true
+        Target: es6
+        OutExtension:
+          - .js=.mjs
+        Sourcemap: false
+        EntryPoints:
+          - src/index.ts
+        External:
+          - '/opt/nodejs/*' # Exclude layer code
+
+  DataLayer:
+    Type: "AWS::Serverless::LayerVersion"
+    Properties:
+      LayerName: !Sub "${DeploymentPrefix}-layer-transform"
+      Description: "Code for CMS Processes and Data Moves"
+      ContentUri: ../shared/dist
+      CompatibleRuntimes:
+        - nodejs20.x
+      LicenseInfo: 'Available under the MIT-0 license.'
+      RetentionPolicy: Retain
+    Metadata:
+      BuildMethod: nodejs20.x

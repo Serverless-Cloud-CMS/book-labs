@@ -77,7 +77,7 @@ Example output:
 ### 6. Review IaC (Infrastructure as Code) Templates
 
 - [buildspec.yml](../website/buildspec.yml): AWS CodeBuild build specification file for the CMS application.
-- [vite.config.ts](../website/vite.config.ts): Vite configuration file for the CMS application.
+- [vite.config.js](../website/vite.config.js): Vite configuration file for the CMS application.
 - [ci-pipeline.yaml](../cms/ci/ci-pipeline.yaml): CMS Application CI/CD Pipeline CloudFormation template.
 - [main.tf](../cms/main.tf): Terraform configuration file for the CMS application CI/CD pipeline and test pipeline.
 

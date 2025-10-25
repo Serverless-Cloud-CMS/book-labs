@@ -1,0 +1,27 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      nodejs: 20
+      python: 3.9
+  pre_build:
+    commands:
+      - echo Installing Libraries...
+      - pip install --user --upgrade awscli
+      - pip install --user --upgrade aws-sam-cli
+      - cd $APP_ROOT
+  build:
+    commands:
+      - cd ${CODEBUILD_SRC_DIR}/cms-helper
+      - npm install && npm test
+      - npm run build
+      - cp -r node_modules ${CODEBUILD_SRC_DIR}/services/shared/dist/node_modules
+      - cp package.json ${CODEBUILD_SRC_DIR}/services/shared/dist/package.json
+      - cd ${CODEBUILD_SRC_DIR} && cd $APP_ROOT
+      - npm install && npm test
+      - npm install -g esbuild
+      - sam build
+      - sam package --output-template-file packaged.yaml --s3-bucket $CODE_BUCKET
+      - sam publish --template packaged.yaml --region ${REGION}
+      - echo Publish completed on `date`

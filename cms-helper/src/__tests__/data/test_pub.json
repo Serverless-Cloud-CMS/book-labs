@@ -1,0 +1,38 @@
+{
+  "id": "23060cf0-bae2-42e7-bb35-f44ebbb8748c",
+  "template": "basic",
+  "title": "ImagePost",
+  "category": "general",
+  "published": true,
+  "postInfo": {
+    "author": "JR",
+    "posted": "2025-07-11T01:33:18.262Z"
+  },
+  "meta": {
+    "title": "ImagePost",
+    "author": "JR",
+    "dateSaved": "2025-07-11T01:33:18.262Z"
+  },
+  "content": {
+    "type": "html",
+    "body": "<p dir=\"ltr\"><h2 dir=\"ltr\"><span style=\"white-space: pre-wrap;\">Bundle Configuration in Deployment</span></h2></p><p dir=\"ltr\"><span style=\"white-space: pre-wrap;\">Two approaches that we can take here.&nbsp; The first would be to package all endpoints in the code and use the hostname to find the right end points to use.</span></p><p dir=\"ltr\"><span style=\"white-space: pre-wrap;\">The second would be to use the API that provides the site taxonomy to provide any non origin API endpoints to use.&nbsp; The content deployment job would copy the web site's immutable package with a specific configuration file.&nbsp; The web site loads the configuration at runtime, using various JavaScript approaches.&nbsp;</span></p><p dir=\"ltr\"><span style=\"white-space: pre-wrap;\">This is a defect approach for many of the new CMS Static web site frameworks that support headless CMS systems.&nbsp; The book is a combination of a headless CMS and clients using the CMS content.&nbsp; These frameworks would be good candidate to play with using the CMS framework in the book since they would easily adapt to the API driven CMS approach.</span></p><p dir=\"ltr\"><span style=\"white-space: pre-wrap;\">Naming Conventions</span></p><p><img src=\"https://default-local-editor-164006391-content.s3.amazonaws.com/media/1752193744439_sequenceDiagramTranscripts.jpg\" alt=\"media/1752193744439_sequenceDiagramTranscripts.jpg\" width=\"826\" height=\"471\" style=\"width: 826px; height: 471px; max-width: 100%;\"></p><p dir=\"ltr\"><span style=\"white-space: pre-wrap;\">Naming resources based on a logical structure with DNS can reduce these configurations to being conventions.</span></p><table class=\"custom-table\" dir=\"ltr\"><colgroup><col><col></colgroup><tbody><tr dir=\"ltr\"><td dir=\"ltr\" style=\"border: 1px solid black; width: 75px; vertical-align: top; text-align: start;\"><p dir=\"ltr\"><span style=\"white-space: pre-wrap;\">Web Site Resource</span></p></td><td dir=\"ltr\" style=\"border: 1px solid black; width: 75px; vertical-align: top; text-align: start;\"><p dir=\"ltr\"><span style=\"white-space: pre-wrap;\">End Point Name</span></p></td></tr><tr dir=\"ltr\"><td dir=\"ltr\" style=\"border: 1px solid black; width: 75px; vertical-align: top; text-align: start;\"><p dir=\"ltr\"><span style=\"white-space: pre-wrap;\">Main Web Site</span></p></td><td dir=\"ltr\" style=\"border: 1px solid black; width: 75px; vertical-align: top; text-align: start;\"><p dir=\"ltr\"><span style=\"white-space: pre-wrap;\">www.mysite.com</span></p></td></tr><tr dir=\"ltr\"><td dir=\"ltr\" style=\"border: 1px solid black; width: 75px; vertical-align: top; text-align: start;\"><p dir=\"ltr\"><span style=\"white-space: pre-wrap;\">Content API End Point</span></p></td><td dir=\"ltr\" style=\"border: 1px solid black; width: 75px; vertical-align: top; text-align: start;\"><p dir=\"ltr\"><span style=\"white-space: pre-wrap;\">content.mysite.com</span></p></td></tr><tr dir=\"ltr\"><td dir=\"ltr\" style=\"border: 1px solid black; width: 75px; vertical-align: top; text-align: start;\"><p dir=\"ltr\"><span style=\"white-space: pre-wrap;\">Catalog API End Point</span></p></td><td dir=\"ltr\" style=\"border: 1px solid black; width: 75px; vertical-align: top; text-align: start;\"><p dir=\"ltr\"><span style=\"white-space: pre-wrap;\">catalog.mysite,com</span></p></td></tr><tr dir=\"ltr\"><td dir=\"ltr\" style=\"border: 1px solid black; width: 75px; vertical-align: top; text-align: start;\"><p dir=\"ltr\"><span style=\"white-space: pre-wrap;\">Images End Point</span></p></td><td dir=\"ltr\" style=\"border: 1px solid black; width: 75px; vertical-align: top; text-align: start;\"><p dir=\"ltr\"><span style=\"white-space: pre-wrap;\">images.mysite.com</span></p></td></tr></tbody></table><p dir=\"ltr\"><span style=\"white-space: pre-wrap;\">The ability to use Route53 hosted zones, makes end point configuration easier and cross-origin concerns less of an issue.</span></p><p dir=\"ltr\"><span style=\"white-space: pre-wrap;\">Bundled Content in Source</span></p><p dir=\"ltr\"><span style=\"white-space: pre-wrap;\">Many of the new Static CMS frameworks use GitHub to store the content that is deployed with the web site as a single release cycle. This is a good approach for a content owned service.</span></p><p dir=\"ltr\"><span style=\"white-space: pre-wrap;\">The source will not have any configuration information; it will all be provided at deployment time.</span></p><p dir=\"ltr\"><span style=\"white-space: pre-wrap;\">Release Stages</span></p><p dir=\"ltr\"><span style=\"white-space: pre-wrap;\">The CI/CD system will have stages which in our case, represent build, test and deployments.&nbsp; The examples will demonstrate a Test and Production stage.&nbsp; Test is the QA system.</span></p><p dir=\"ltr\"><span style=\"white-space: pre-wrap;\">Large systems and other use cases may require more pipeline stages.&nbsp; As the CMS SAM Applications are added into the architecture, each will have a separate App CI system.&nbsp;</span></p><p dir=\"ltr\"><b><strong style=\"white-space: pre-wrap;\">CI/CD Architecture Perspective</strong></b></p><p dir=\"ltr\"><span style=\"white-space: pre-wrap;\">A good practice to adopt is building out infrastructure using these approaches before developing a chunk of code.&nbsp; The excitement of getting something finished will override the desire for proper CI/CD setup; sort of like expecting to set a nice table for 20 people after dinner is cooked and ready.&nbsp;</span></p>"
+  },
+  "media": [
+    {
+      "name": "media/1752193744439_sequenceDiagramTranscripts.jpg",
+      "description": "media/1752193744439_sequenceDiagramTranscripts.jpg",
+      "type": "image",
+      "order": 1,
+      "tags": [],
+      "key": "media/1752193744439_sequenceDiagramTranscripts.jpg"
+    }
+  ],
+  "postKey": "23060cf0-bae2-42e7-bb35-f44ebbb8748c_imagepost",
+  "src": "stage/23060cf0-bae2-42e7-bb35-f44ebbb8748c_imagepost.json",
+  "published_data": {
+    "id": "79ee659d-d32e-4e1c-a6d5-1d7ebd62ef16",
+    "key": "published/23060cf0-bae2-42e7-bb35-f44ebbb8748c_imagepost.79ee659d-d32e-4e1c-a6d5-1d7ebd62ef16.json"
+  },
+  "srcVersion": "v1752197635673",
+  "key": "published/23060cf0-bae2-42e7-bb35-f44ebbb8748c_imagepost.79ee659d-d32e-4e1c-a6d5-1d7ebd62ef16.json"
+}

@@ -1,0 +1,30 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      nodejs: 20
+      python: 3.9
+  pre_build:
+    commands:
+      - echo Installing Libraries...
+      - cd data-layer
+      - pip install --user --upgrade awscli
+      - pip install --user --upgrade aws-sam-cli
+      - npm install
+  build:
+    commands:
+      - npm run build
+      - mkdir ${CODEBUILD_SRC_DIR}/package
+      - cp template.* ${CODEBUILD_SRC_DIR}/package/.
+      - cp buildspec-package.yml ${CODEBUILD_SRC_DIR}/package/.
+      - cp -r ../services/shared/dist/. ${CODEBUILD_SRC_DIR}/package/
+      - cd ${CODEBUILD_SRC_DIR}/package
+      - ls -al
+      - export PATH=$PATH:/root/.local/bin
+      - TEMPLATE=template.yaml;sam validate --template $TEMPLATE
+      - sam package --template-file template.yaml --output-template-file packaged.yaml --s3-bucket $CODE_BUCKET
+      - echo Build completed on `date`
+artifacts:
+  files:
+    - packaged.yaml

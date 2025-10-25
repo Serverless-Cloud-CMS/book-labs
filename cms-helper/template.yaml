@@ -1,0 +1,28 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+
+Description: Builds the CMS Shared Layer for Content Transforms and Data Utils
+
+Parameters:
+  LayerName:
+    Type: String
+
+
+Resources:
+  CMSProcesserLayer:
+    Type: "AWS::Serverless::LayerVersion"
+    Properties:
+      LayerName: !Ref LayerName
+      Description: "Code for CMS Processes and Data Moves"
+      ContentUri: build/
+      CompatibleRuntimes:
+        - nodejs20.x
+      LicenseInfo: 'Available under the MIT-0 license.'
+      RetentionPolicy: Retain
+
+Outputs:
+  LayerARNVersioned:
+    Value: !Ref CMSProcesserLayer
+    Description: Layer ARN
+    Export:
+      Name: !Sub ${AWS::StackName}-LambdaLayerARN

@@ -1,0 +1,135 @@
+AWSTemplateFormatVersion: '2010-09-09'
+
+Parameters:
+  Repository:
+    Type: String
+  BranchName:
+    Type: String
+  PipelineName:
+    Type: String
+  LayerName:
+    Type: String
+  Environment:
+    Type: String
+
+Resources:
+
+  PipelineRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Statement:
+          - Action: ['sts:AssumeRole']
+            Effect: Allow
+            Principal:
+              Service: [codepipeline.amazonaws.com]
+        Version: '2012-10-17'
+      Path: /
+      ManagedPolicyArns:
+        - Fn::ImportValue:
+            !Sub "${Environment}-codepipeline-policy-arn"
+        - "arn:aws:iam::aws:policy/AWSCodeBuildDeveloperAccess"
+
+  CodeBuildRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Statement:
+          - Action: [ 'sts:AssumeRole' ]
+            Effect: Allow
+            Principal:
+              Service: [ codebuild.amazonaws.com ]
+        Version: '2012-10-17'
+      Path: /
+      ManagedPolicyArns:
+        - Fn::ImportValue:
+            !Sub "${Environment}-codebuild-policy-arn"
+
+  CodeBuildProject:
+    Type: AWS::CodeBuild::Project
+    Properties:
+      ServiceRole: !Ref CodeBuildRole
+      Name: !Sub "${PipelineName}-build"
+      Artifacts:
+        Type: CODEPIPELINE
+      Environment:
+        Type: LINUX_CONTAINER
+        ComputeType: BUILD_GENERAL1_SMALL
+        Image: aws/codebuild/standard:5.0
+        EnvironmentVariables:
+          - Name: REGION
+            Value: !Ref AWS::Region
+          - Name: CODE_BUCKET
+            Value:
+              Fn::ImportValue:
+                !Sub "${Environment}-ci-codepipeline-bucket"
+      Source:
+        Type: CODEPIPELINE
+        BuildSpec: cms-helper/buildspec.yml
+      TimeoutInMinutes: 5
+
+
+  CIPipeline:
+    Type: AWS::CodePipeline::Pipeline
+    Properties:
+      ArtifactStore:
+        Location:
+          Fn::ImportValue:
+            !Sub "${Environment}-ci-codepipeline-bucket"
+        Type: S3
+      DisableInboundStageTransitions: []
+      Name: !Sub "${PipelineName}"
+      RoleArn: !GetAtt [PipelineRole, Arn]
+      Stages:
+        - Name: Source
+          Actions:
+            - Name: GitHubSrc
+              ActionTypeId:
+                Version: '1'
+                Owner: AWS
+                Category: Source
+                Provider: CodeStarSourceConnection
+              Configuration:
+                ConnectionArn: !ImportValue 'global-github-connection-arn'
+                FullRepositoryId: !Ref Repository
+                BranchName: !Ref BranchName
+                OutputArtifactFormat: "CODE_ZIP"
+              OutputArtifacts:
+                - Name: GitSource
+              RunOrder: '1'
+        - Name: BuildSAM
+          Actions:
+            - Name: BuildSAM
+              ActionTypeId:
+                Category: Build
+                Owner: AWS
+                Provider: CodeBuild
+                Version: '1'
+              InputArtifacts:
+                - Name: GitSource
+              OutputArtifacts:
+                - Name: build
+              Configuration:
+                ProjectName: !Ref CodeBuildProject
+              RunOrder: '1'
+        - Name: PublishLayer
+          Actions:
+            - Name: DeployLayerVersion
+              ActionTypeId:
+                Category: Deploy
+                Owner: AWS
+                Provider: CloudFormation
+                Version: '1'
+              InputArtifacts:
+                - Name: buildpackage
+              Configuration:
+                ActionMode: REPLACE_ON_FAILURE
+                RoleArn:
+                  Fn::ImportValue:
+                    !Sub "${Environment}-ci-cfn-role-arn"
+                OutputFileName: "layer-output.json"
+                StackName: !Ref LayerName
+                Capabilities: CAPABILITY_IAM,CAPABILITY_AUTO_EXPAND
+                TemplatePath: "buildpackage::packaged.yaml"
+                ParameterOverrides: !Sub '{ "LayerName" : "${LayerName}"}'
+              RunOrder: '1'
