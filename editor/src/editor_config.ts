@@ -51,6 +51,6 @@ export const editor_config: EditorConfig = {
         UserPoolId: import.meta.env.VITE_USERPOOLID,
         AdvancedSecurityDataCollectionFlag: false
     },
-    EndPoints: [endpoints.Preview]
+    EndPoints: [endpoints.Preview, endpoints.Release]
 };
 

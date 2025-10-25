@@ -24,6 +24,7 @@ export interface EndPoint {
 
 export interface Endpoints {
     Preview: EndPoint;
+    Release: EndPoint;
 }
 
 export const endpoints: Endpoints = {
@@ -46,6 +47,27 @@ export const endpoints: Endpoints = {
             Enabled: true,
             EventBusName: "",
             EventSource: ""
+        }
+    },
+    Release: {
+        Name: "Release",
+        StateName: "released",
+        Bucket: import.meta.env.VITE_PUBLISHBUCKET,
+        Type: "release", // "notification" or "publish"
+        PublishFrom: "Preview", // "Editor" or "Preview" - Some Other EndPoint
+        AIEnabled: false,
+        Prefix: "stage/",
+        EventBusName: import.meta.env.VITE_RELEASEEVENTBUSNAME,
+        EventSource: import.meta.env.VITE_RELEASEEVENTSOURCE,
+        URL: import.meta.env.VITE_RELEASEURL,
+        Transform: false, // Transform the content before publishing
+        CatalogEndPoints: {
+            SiteLayoutKey: "data/catalog/site-data",
+            CatalogPrefix: "data/catalog",
+            Bucket: import.meta.env.VITE_PUBLISHBUCKET,
+            Enabled: true,
+            EventBusName: import.meta.env.VITE_EVENTBUSNAME,
+            EventSource: import.meta.env.VITE_CATALOGEVENTSOURCE || "catalog.published",
         }
     }
 };

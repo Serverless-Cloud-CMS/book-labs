@@ -56,6 +56,10 @@ resource "aws_cloudformation_stack" "website" {
     PublishBucketName       = "${local.namespace-id}-staticsite"
     IdentityStackName       = aws_cloudformation_stack.auth.name
     EditorWebSiteBucketName = "${local.namespace-id}-editorsite"
+    PreviewWebStackName     = "${local.namespace-id}-preview"
+    PreviewWebSiteBucketName     = "${local.namespace-id}-preview"
+    PreviewTemplateFile     = "infra/templates/static-site/s3-static-site-template.yaml"
+    PreviewTemplateConfigFile = "infra/templates/static-site/template_config.json"
   }
   tags = {
     Environment = local.env

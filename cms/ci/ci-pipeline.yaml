@@ -37,6 +37,14 @@ Parameters:
     Type: String
   PublishBucketName:
     Type: String
+  PreviewWebStackName:
+    Type: String
+  PreviewTemplateFile:
+    Type: String
+  PreviewTemplateConfigFile:
+    Type: String
+  PreviewWebSiteBucketName:
+    Type: String
 
 Resources:
 
@@ -65,6 +73,8 @@ Resources:
                   - !Sub "arn:aws:s3:::${EditorWebSiteBucketName}"
                   - !Sub "arn:aws:s3:::${WebSiteBucketName}/*"
                   - !Sub "arn:aws:s3:::${WebSiteBucketName}"
+                  - !Sub "arn:aws:s3:::${PreviewWebSiteBucketName}/*"
+                  - !Sub "arn:aws:s3:::${PreviewWebSiteBucketName}"
       ManagedPolicyArns:
         - Fn::ImportValue:
             !Sub "${Environment}-codepipeline-policy-arn"
@@ -124,6 +134,10 @@ Resources:
             Value: "metadata/"
           - Name: PublishBucket
             Value: !Ref PublishBucketName
+          - Name: PREVIEWPREFIX
+            Value: ""
+          - Name: PREVIEW_BUCKET
+            Value: !Ref PreviewWebSiteBucketName
           - Name: REGION
             Value: !Ref AWS::Region
           - Name: SUBDOMAIN
@@ -227,6 +241,55 @@ Resources:
                 BucketName: !Ref WebSiteBucketName
                 Extract: true
               RunOrder: '4'
+        - Name: BuildPreviewSite
+          Actions:
+            - Name: BuildWebSite
+              ActionTypeId:
+                Category: Build
+                Owner: AWS
+                Provider: CodeBuild
+                Version: '1'
+              InputArtifacts:
+                - Name: GitSource
+              OutputArtifacts:
+                - Name: previewbuild
+              Configuration:
+                ProjectName: !Ref CodeBuildProject
+              RunOrder: '1'
+            - Name: CreateStack
+              Namespace: preview-stack
+              ActionTypeId:
+                Category: Deploy
+                Owner: AWS
+                Provider: CloudFormation
+                Version: '1'
+              InputArtifacts:
+                - Name: GitSource
+              OutputArtifacts:
+                - Name: PreviewStackOutput
+              Configuration:
+                ActionMode: CREATE_UPDATE
+                RoleArn:
+                  Fn::ImportValue:
+                    !Sub "${Environment}-ci-cfn-role-arn"
+                Capabilities: CAPABILITY_IAM,CAPABILITY_AUTO_EXPAND
+                StackName: !Ref PreviewWebStackName
+                TemplatePath: !Sub "GitSource::${PreviewTemplateFile}"
+                TemplateConfiguration: !Sub "GitSource::${PreviewTemplateConfigFile}"
+                ParameterOverrides: !Sub '{ "WebSiteBucketName" : "${PreviewWebSiteBucketName}", "Environment" : "${Environment}"}'
+              RunOrder: '2'
+            - Name: DeployWebSite
+              ActionTypeId:
+                Category: Deploy
+                Owner: AWS
+                Provider: S3
+                Version: '1'
+              InputArtifacts:
+                - Name: build
+              Configuration:
+                BucketName: !Ref PreviewWebSiteBucketName
+                Extract: true
+              RunOrder: '4'
         - Name: BuildEditor
           Actions:
             - Name: CreateStack
@@ -246,7 +309,7 @@ Resources:
                 Capabilities: CAPABILITY_NAMED_IAM,CAPABILITY_AUTO_EXPAND
                 StackName: !Ref EditorStackName
                 TemplatePath: !Sub "GitSource::${EditorTemplateFile}"
-                ParameterOverrides: !Sub '{ "WebSiteBucketName" : "${EditorWebSiteBucketName}", "PublishBucketName" : "${PublishBucketName}","IdentityStackName":"${IdentityStackName}","Environment":"prod","NamePrefix":"CIProdEditor"}'
+                ParameterOverrides: !Sub '{"PreviewBucketName" : "${PreviewWebSiteBucketName}", "WebSiteBucketName" : "${EditorWebSiteBucketName}", "PublishBucketName" : "${PublishBucketName}","IdentityStackName":"${IdentityStackName}","Environment":"prod","NamePrefix":"CIProdEditor"}'
               RunOrder: '1'
             - Name: BuildEditor
               ActionTypeId:
@@ -261,7 +324,7 @@ Resources:
               Configuration:
                 ProjectName: !Ref EditorBuildProject
                 PrimarySource: GitSource
-                EnvironmentVariables: '[{"name":"RELEASE_URL","value":"#{website-stack.ProductionWebSite}","type":"PLAINTEXT"},{"name":"CLOUDFRONT","value":"#{editor-stack.CloudFrontDomain}","type":"PLAINTEXT"},{"name":"IDENTITYPOOLID","value":"#{editor-stack.CMSIdentityPoolId}","type":"PLAINTEXT"},{"name":"USERPOOLID","value":"#{editor-stack.CMSUserPoolId}","type":"PLAINTEXT"},{"name":"CLIENTID","value":"#{editor-stack.CMSClientId}","type":"PLAINTEXT"}]'
+                EnvironmentVariables: '[{"name":"RELEASE_URL","value":"#{website-stack.ProductionWebSite}","type":"PLAINTEXT"},{"name":"PREVIEW_URL","value":"#{preview-stack.WebSiteURL}","type":"PLAINTEXT"},{"name":"CLOUDFRONT","value":"#{editor-stack.CloudFrontDomain}","type":"PLAINTEXT"},{"name":"IDENTITYPOOLID","value":"#{editor-stack.CMSIdentityPoolId}","type":"PLAINTEXT"},{"name":"USERPOOLID","value":"#{editor-stack.CMSUserPoolId}","type":"PLAINTEXT"},{"name":"CLIENTID","value":"#{editor-stack.CMSClientId}","type":"PLAINTEXT"}]'
               RunOrder: '2'
             - Name: DeployWebSite
               ActionTypeId:

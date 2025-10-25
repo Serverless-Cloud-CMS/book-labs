@@ -6,6 +6,8 @@ Parameters:
     Type: String
   PublishBucketName:
     Type: String
+  PreviewBucketName:
+    Type: String
   IdentityStackName:
     Type: String
   Environment:
@@ -186,7 +188,15 @@ Resources:
                     - ""
                     - - "arn:aws:s3:::"
                       - Ref: PublishBucketName
-
+                  - Fn::Join:
+                      - ""
+                      - - "arn:aws:s3:::"
+                        - Ref: PreviewBucketName
+                        - "/*"
+                  - Fn::Join:
+                      - ""
+                      - - "arn:aws:s3:::"
+                        - Ref: PreviewBucketName
 
   CMSIdentityPoolRoles:
     Type: AWS::Cognito::IdentityPoolRoleAttachment
