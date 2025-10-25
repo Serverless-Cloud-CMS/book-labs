@@ -1,0 +1,52 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+
+Description: >
+  cms-shared-stack
+  Sample App Shared Resources.  run before other stacks
+
+Parameters:
+  Environment:
+    Type: String
+  UserPoolName:
+    Type: String
+  SubDomain:
+    Type: String
+
+Resources:
+  CMSUserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      AdminCreateUserConfig:
+        AllowAdminCreateUserOnly: true
+        UnusedAccountValidityDays: 90
+      MfaConfiguration: 'OFF' # OPTIONAL for User Choice
+      Policies:
+        PasswordPolicy:
+          MinimumLength: 8
+          RequireLowercase: true
+          RequireNumbers: true
+          RequireSymbols: true
+          RequireUppercase: true
+      UsernameAttributes:
+        - email # phone and/or email
+      UserPoolName: !Ref UserPoolName
+      UserPoolTags:
+        Environment: !Ref Environment
+
+  UserPoolDomain:
+    Type: AWS::Cognito::UserPoolDomain
+    Properties:
+      UserPoolId: !Ref CMSUserPool
+      Domain: !Ref SubDomain
+
+
+Outputs:
+  CMSUserPoolId:
+    Value: !Ref CMSUserPool
+    Export:
+      Name: !Sub "${AWS::StackName}-userpool-id"
+  CMSProviderName:
+    Value: !GetAtt CMSUserPool.ProviderName
+    Export:
+      Name: !Sub "${AWS::StackName}-provider-name"

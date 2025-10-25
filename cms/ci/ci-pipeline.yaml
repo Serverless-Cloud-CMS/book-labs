@@ -25,13 +25,25 @@ Parameters:
   WebStackName:
     Type: String
     Description: WebStack Name - Should be Unique
-
+  EditorStackName:
+    Type: String
+  EditorTemplateFile:
+    Type: String
+  AuthDomain:
+    Type: String
+  IdentityStackName:
+    Type: String
+  EditorWebSiteBucketName:
+    Type: String
+  PublishBucketName:
+    Type: String
 
 Resources:
 
   PipelineRole:
     Type: AWS::IAM::Role
     Properties:
+      RoleName: !Sub "${PipelineName}"
       AssumeRolePolicyDocument:
         Statement:
           - Action: [ 'sts:AssumeRole' ]
@@ -49,6 +61,8 @@ Resources:
                   - 's3:*'
                 Effect: Allow
                 Resource:
+                  - !Sub "arn:aws:s3:::${EditorWebSiteBucketName}/*"
+                  - !Sub "arn:aws:s3:::${EditorWebSiteBucketName}"
                   - !Sub "arn:aws:s3:::${WebSiteBucketName}/*"
                   - !Sub "arn:aws:s3:::${WebSiteBucketName}"
       ManagedPolicyArns:
@@ -60,6 +74,7 @@ Resources:
   CodeBuildRole:
     Type: AWS::IAM::Role
     Properties:
+      RoleName: !Sub "${PipelineName}-codebuild"
       AssumeRolePolicyDocument:
         Statement:
           - Action: [ 'sts:AssumeRole' ]
@@ -89,11 +104,40 @@ Resources:
             Fn::ImportValue:
               !Sub "${Environment}-ci-sns-topic-arn"
 
+  EditorBuildProject:
+    Type: AWS::CodeBuild::Project
+    Properties:
+      ServiceRole: !Ref CodeBuildRole
+      Name: !Sub "${PipelineName}-editor-build"
+      Artifacts:
+        Type: CODEPIPELINE
+      Environment:
+        Type: LINUX_CONTAINER
+        ComputeType: BUILD_GENERAL1_SMALL
+        Image: aws/codebuild/standard:5.0
+        EnvironmentVariables:
+          - Name: WebSiteBucket
+            Value: !Ref EditorWebSiteBucketName
+          - Name: METADATA_BUCKET
+            Value: !Ref EditorWebSiteBucketName
+          - Name: METADATA_PREFIX
+            Value: "metadata/"
+          - Name: PublishBucket
+            Value: !Ref PublishBucketName
+          - Name: REGION
+            Value: !Ref AWS::Region
+          - Name: SUBDOMAIN
+            Value: !Ref AuthDomain
+      Source:
+        Type: CODEPIPELINE
+        BuildSpec: editor/buildspec.yml
+      TimeoutInMinutes: 5
+
   CodeBuildProject:
     Type: AWS::CodeBuild::Project
     Properties:
       ServiceRole: !Ref CodeBuildRole
-      Name: !Sub "${PipelineName}-build"
+      Name: !Sub "${PipelineName}-website-build"
       Artifacts:
         Type: CODEPIPELINE
       Environment:
@@ -116,6 +160,7 @@ Resources:
       DisableInboundStageTransitions: [ ]
       Name: !Sub "${PipelineName}"
       RoleArn: !GetAtt [ PipelineRole, Arn ]
+      PipelineType: 'V1'
       Stages:
         - Name: Source
           Actions:
@@ -149,6 +194,7 @@ Resources:
                 ProjectName: !Ref CodeBuildProject
               RunOrder: '1'
             - Name: CreateStack
+              Namespace: website-stack
               ActionTypeId:
                 Category: Deploy
                 Owner: AWS
@@ -157,13 +203,13 @@ Resources:
               InputArtifacts:
                 - Name: GitSource
               OutputArtifacts:
-                - Name: StackOutput
+                - Name: WebStackOutput
               Configuration:
                 ActionMode: CREATE_UPDATE
                 RoleArn:
                   Fn::ImportValue:
                     !Sub "${Environment}-ci-cfn-role-arn"
-                Capabilities: CAPABILITY_IAM,CAPABILITY_AUTO_EXPAND
+                Capabilities: CAPABILITY_NAMED_IAM,CAPABILITY_AUTO_EXPAND
                 StackName: !Ref WebStackName
                 TemplatePath: !Sub "GitSource::${TemplateFile}"
                 TemplateConfiguration: !Sub "GitSource::${TemplateConfigFile}"
@@ -181,5 +227,53 @@ Resources:
                 BucketName: !Ref WebSiteBucketName
                 Extract: true
               RunOrder: '4'
+        - Name: BuildEditor
+          Actions:
+            - Name: CreateStack
+              Namespace: editor-stack
+              ActionTypeId:
+                Category: Deploy
+                Owner: AWS
+                Provider: CloudFormation
+                Version: '1'
+              InputArtifacts:
+                - Name: GitSource
+              Configuration:
+                ActionMode: REPLACE_ON_FAILURE
+                RoleArn:
+                  Fn::ImportValue:
+                    !Sub "${Environment}-ci-cfn-role-arn"
+                Capabilities: CAPABILITY_NAMED_IAM,CAPABILITY_AUTO_EXPAND
+                StackName: !Ref EditorStackName
+                TemplatePath: !Sub "GitSource::${EditorTemplateFile}"
+                ParameterOverrides: !Sub '{ "WebSiteBucketName" : "${EditorWebSiteBucketName}", "PublishBucketName" : "${PublishBucketName}","IdentityStackName":"${IdentityStackName}","Environment":"prod","NamePrefix":"CIProdEditor"}'
+              RunOrder: '1'
+            - Name: BuildEditor
+              ActionTypeId:
+                Category: Build
+                Owner: AWS
+                Provider: CodeBuild
+                Version: '1'
+              InputArtifacts:
+                - Name: GitSource
+              OutputArtifacts:
+                - Name: editorbuild
+              Configuration:
+                ProjectName: !Ref EditorBuildProject
+                PrimarySource: GitSource
+                EnvironmentVariables: '[{"name":"RELEASE_URL","value":"#{website-stack.ProductionWebSite}","type":"PLAINTEXT"},{"name":"CLOUDFRONT","value":"#{editor-stack.CloudFrontDomain}","type":"PLAINTEXT"},{"name":"IDENTITYPOOLID","value":"#{editor-stack.CMSIdentityPoolId}","type":"PLAINTEXT"},{"name":"USERPOOLID","value":"#{editor-stack.CMSUserPoolId}","type":"PLAINTEXT"},{"name":"CLIENTID","value":"#{editor-stack.CMSClientId}","type":"PLAINTEXT"}]'
+              RunOrder: '2'
+            - Name: DeployWebSite
+              ActionTypeId:
+                Category: Deploy
+                Owner: AWS
+                Provider: S3
+                Version: '1'
+              InputArtifacts:
+                - Name: editorbuild
+              Configuration:
+                BucketName: !Ref EditorWebSiteBucketName
+                Extract: true
+              RunOrder: '3'
 
 

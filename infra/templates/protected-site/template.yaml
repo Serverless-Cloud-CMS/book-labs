@@ -1,0 +1,264 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Static Web Site CF Template
+
+Parameters:
+  WebSiteBucketName:
+    Type: String
+  PublishBucketName:
+    Type: String
+  IdentityStackName:
+    Type: String
+  Environment:
+    Type: String
+  NamePrefix:
+    Type: String
+
+
+Resources:
+  WebSiteCloudFrontOriginIdentity:
+    Type: AWS::CloudFront::CloudFrontOriginAccessIdentity
+    Properties:
+      CloudFrontOriginAccessIdentityConfig:
+        Comment: !Sub "${Environment}-EditorSiteCFUser"
+
+
+  WebSiteCloudFront:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Comment: !Sub "${Environment} Editor Web Distro"
+        Enabled: true
+        PriceClass: "PriceClass_100"
+        ViewerCertificate:
+          CloudFrontDefaultCertificate: true
+        DefaultCacheBehavior:
+          AllowedMethods:
+            - HEAD
+            - GET
+            - POST
+            - PUT
+            - OPTIONS
+            - DELETE
+            - PATCH
+          CachedMethods:
+            - HEAD
+            - GET
+          Compress: false
+          DefaultTTL: 300
+          ForwardedValues:
+            QueryString: true
+          MaxTTL: 2664000
+          SmoothStreaming: false
+          TargetOriginId: !Sub "S3-${WebSiteBucketName}"
+          ViewerProtocolPolicy: redirect-to-https
+        DefaultRootObject: index.html
+        Origins:
+          - DomainName: !GetAtt SitePublishBucket.DomainName
+            Id: !Sub "S3-${WebSiteBucketName}"
+            S3OriginConfig:
+              OriginAccessIdentity: !Sub
+                - origin-access-identity/cloudfront/${identity}
+                - {identity: !Ref WebSiteCloudFrontOriginIdentity}
+      Tags:
+        - Key: "Environment"
+          Value: !Ref Environment
+
+  CMSUserClient:
+    Type: AWS::Cognito::UserPoolClient
+    Properties:
+      ClientName: !Sub "CMS${NamePrefix}Client"
+      UserPoolId:
+        Fn::ImportValue:
+          !Sub "${IdentityStackName}-userpool-id"
+      AllowedOAuthFlows:
+        - code
+      AllowedOAuthFlowsUserPoolClient: true
+      AllowedOAuthScopes:
+        - openid
+      CallbackURLs:
+        - Fn::Sub:
+          - "https://${domain}"
+          - domain: !GetAtt WebSiteCloudFront.DomainName
+      LogoutURLs:
+        - Fn::Sub:
+            - "https://${domain}/signout.html"
+            - domain: !GetAtt WebSiteCloudFront.DomainName
+      SupportedIdentityProviders:
+        - 'COGNITO'
+
+  CMSIdentityPool:
+    Type: AWS::Cognito::IdentityPool
+    Properties:
+      IdentityPoolName: !Sub "${NamePrefix} Id Pool"
+      AllowUnauthenticatedIdentities: false
+      CognitoIdentityProviders:
+        -
+          ClientId: !Ref CMSUserClient
+          ProviderName:
+            Fn::ImportValue:
+              !Sub "${IdentityStackName}-provider-name"
+          ServerSideTokenCheck: false
+
+  CMSUnauthenticatedRole:
+    Type: "AWS::IAM::Role"
+    Properties:
+      RoleName: !Sub "cms-managed-${NamePrefix}-UnauthenticatedRole"
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: "Allow"
+            Principal:
+              Federated:
+                - "cognito-identity.amazonaws.com"
+            Action:
+              - "sts:AssumeRoleWithWebIdentity"
+            Condition:
+              "StringEquals":
+                "cognito-identity.amazonaws.com:aud": !Ref CMSIdentityPool
+              "ForAnyValue:StringLike":
+                "cognito-identity.amazonaws.com:amr": "unauthenticated"
+      Policies:
+        - PolicyName: !Sub "${NamePrefix}-CMSUnauthenticatedPolicy"
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - "mobileanalytics:PutEvents"
+                  - "cognito-sync:*"
+                Resource: "*"
+  CMSAuthenticatedRole:
+    Type: "AWS::IAM::Role"
+    Properties:
+      RoleName: !Sub "cms-managed-${NamePrefix}-AuthenticatedRole"
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: "Allow"
+            Principal:
+              Federated:
+                - "cognito-identity.amazonaws.com"
+            Action:
+              - "sts:AssumeRoleWithWebIdentity"
+            Condition:
+              "StringEquals":
+                "cognito-identity.amazonaws.com:aud": !Ref CMSIdentityPool
+              "ForAnyValue:StringLike":
+                "cognito-identity.amazonaws.com:amr": "authenticated"
+      Policies:
+        - PolicyName: !Sub "${NamePrefix}-CMSAuthenticatedPolicy"
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - "s3:PutAccountPublicAccessBlock"
+                  - "s3:GetAccountPublicAccessBlock"
+                  - "s3:ListAllMyBuckets"
+                  - "s3:HeadBucket"
+                  - "cognito-identity:*"
+                  - "mobileanalytics:PutEvents"
+                  - "cognito-sync:*"
+                Resource: "*"
+              - Effect: Allow
+                Action:
+                  - 'bedrock:invokeModel'
+                Resource: '*'
+              - Effect: Allow
+                Action:
+                  - "s3:*"
+                Resource:
+                  - Fn::Join:
+                    - ""
+                    - - "arn:aws:s3:::"
+                      - Ref: SitePublishBucket
+                      - "/*"
+                  - Fn::Join:
+                    - ""
+                    - - "arn:aws:s3:::"
+                      - Ref: SitePublishBucket
+                  - Fn::Join:
+                    - ""
+                    - - "arn:aws:s3:::"
+                      - Ref: PublishBucketName
+                      - "/*"
+                  - Fn::Join:
+                    - ""
+                    - - "arn:aws:s3:::"
+                      - Ref: PublishBucketName
+
+
+  CMSIdentityPoolRoles:
+    Type: AWS::Cognito::IdentityPoolRoleAttachment
+    Properties:
+      IdentityPoolId: !Ref CMSIdentityPool
+      Roles:
+        "authenticated": !GetAtt CMSAuthenticatedRole.Arn
+        "unauthenticated": !GetAtt CMSUnauthenticatedRole.Arn
+
+  SitePublishBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Ref WebSiteBucketName
+      AccessControl: "Private"
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      CorsConfiguration:
+        CorsRules:
+          -
+            AllowedHeaders:
+              - "*"
+            AllowedMethods:
+              - GET
+              - POST
+              - PUT
+              - HEAD
+            AllowedOrigins:
+              - "*"
+
+
+  SiteBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket:
+        Ref: SitePublishBucket
+      PolicyDocument:
+        Statement:
+          -
+            Action:
+              - "s3:GetObject"
+            Effect: "Allow"
+            Resource:
+              Fn::Join:
+                - ""
+                -
+                  - "arn:aws:s3:::"
+                  -
+                    Ref: SitePublishBucket
+                  - "/*"
+            Principal:
+              AWS: !Sub
+                - arn:aws:iam::cloudfront:user/CloudFront Origin Access Identity ${originid}
+                - {originid: !Ref WebSiteCloudFrontOriginIdentity}
+
+Outputs:
+  CloudFrontDomain:
+    Description: "CloudFront Distro"
+    Value: !GetAtt WebSiteCloudFront.DomainName
+  CMSIdentityPoolId:
+    Value: !Ref CMSIdentityPool
+  WebStackName:
+    Value: !Ref AWS::StackName
+  EditorWebSiteBucketName:
+    Value: !Ref WebSiteBucketName
+  EditorPublishBucketName:
+    Value: !Ref PublishBucketName
+  CMSUserPoolId:
+    Value:
+      Fn::ImportValue:
+        !Sub "${IdentityStackName}-userpool-id"
+  CMSClientId:
+    Value: !Ref CMSUserClient

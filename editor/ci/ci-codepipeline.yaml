@@ -1,0 +1,229 @@
+AWSTemplateFormatVersion: '2010-09-09'
+
+Parameters:
+  PipelineName:
+    Type: String
+  Repository:
+    Type: String
+  BranchName:
+    Type: String
+  EditorStackName:
+    Type: String
+  EditorTemplateFile:
+    Type: String
+  AuthDomain:
+    Type: String
+  IdentityStackName:
+    Type: String
+  EditorWebSiteBucketName:
+    Type: String
+  PublishBucketName:
+    Type: String
+  Environment:
+    Type: String
+  NamePrefix:
+    Type: String
+  ReleaseWebSite:
+    Type: String
+
+
+Resources:
+  PipelineRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Statement:
+          - Action: [ 'sts:AssumeRole' ]
+            Effect: Allow
+            Principal:
+              Service: [ codepipeline.amazonaws.com ]
+        Version: '2012-10-17'
+      Path: /
+      Policies:
+        - PolicyName: DeploymentAccess
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Action:
+                  - 's3:*'
+                Effect: Allow
+                Resource:
+                  - !Sub "arn:aws:s3:::${EditorWebSiteBucketName}/*"
+                  - !Sub "arn:aws:s3:::${EditorWebSiteBucketName}"
+                  - !Sub "arn:aws:s3:::${PublishBucketName}/*"
+                  - !Sub "arn:aws:s3:::${PublishBucketName}"
+
+      ManagedPolicyArns:
+        - Fn::ImportValue:
+            !Sub "${Environment}-codepipeline-policy-arn"
+        - "arn:aws:iam::aws:policy/AWSCodeBuildDeveloperAccess"
+
+  CodeBuildRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Statement:
+          - Action: [ 'sts:AssumeRole' ]
+            Effect: Allow
+            Principal:
+              Service: [ codebuild.amazonaws.com ]
+        Version: '2012-10-17'
+      Path: /
+      ManagedPolicyArns:
+        - Fn::ImportValue:
+            !Sub "${Environment}-codebuild-policy-arn"
+
+  CINotice:
+    Type: 'AWS::CodeStarNotifications::NotificationRule'
+    Properties:
+      Name: !Sub 'Editor CI ${BranchName} CodePipeline Notification'
+      DetailType: FULL
+      Resource: !Sub 'arn:aws:codepipeline:${AWS::Region}:${AWS::AccountId}:${CDPipeline}'
+      EventTypeIds:
+        - codepipeline-pipeline-pipeline-execution-failed
+        - codepipeline-pipeline-pipeline-execution-started
+        - codepipeline-pipeline-pipeline-execution-succeeded
+        - codepipeline-pipeline-manual-approval-needed
+      Targets:
+        - TargetType: SNS
+          TargetAddress:
+            Fn::ImportValue:
+              !Sub "${Environment}-ci-sns-topic-arn"
+
+  EditorBuildProject:
+    Type: AWS::CodeBuild::Project
+    Properties:
+      ServiceRole: !Ref CodeBuildRole
+      Name: !Sub "${PipelineName}-ci-editor"
+      Artifacts:
+        Type: CODEPIPELINE
+      Environment:
+        Type: LINUX_CONTAINER
+        ComputeType: BUILD_GENERAL1_SMALL
+        Image: aws/codebuild/standard:5.0
+        EnvironmentVariables:
+          - Name: WebSiteBucket
+            Value: !Ref EditorWebSiteBucketName
+          - Name: PublishBucket
+            Value: !Ref PublishBucketName
+          - Name: METADATA_BUCKET
+            Value: !Ref EditorWebSiteBucketName
+          - Name: METADATA_PREFIX
+            Value: "metadata/"
+          - Name: RELEASE_URL
+            Value: !Ref ReleaseWebSite
+          - Name: PREVIEWPREFIX
+            Value: "preview/"
+          - Name: REGION
+            Value: !Ref AWS::Region
+          - Name: SUBDOMAIN
+            Value: !Ref AuthDomain
+      Source:
+        Type: CODEPIPELINE
+        BuildSpec: editor/buildspec.yml
+      TimeoutInMinutes: 5
+
+  CDPipeline:
+    Type: AWS::CodePipeline::Pipeline
+    Properties:
+      ArtifactStore:
+        Location:
+          Fn::ImportValue:
+            !Sub "${Environment}-ci-codepipeline-bucket"
+        Type: S3
+      DisableInboundStageTransitions: []
+      Name: !Sub "${PipelineName}"
+      PipelineType: 'V1'
+      RoleArn: !GetAtt [PipelineRole, Arn]
+      Stages:
+      - Name: Source
+        Actions:
+        - Name: GitHubSrc
+          ActionTypeId:
+            Version: '1'
+            Owner: AWS
+            Category: Source
+            Provider: CodeStarSourceConnection
+          Configuration:
+            ConnectionArn: !ImportValue 'global-github-connection-arn'
+            FullRepositoryId: !Ref Repository
+            BranchName: !Ref BranchName
+            OutputArtifactFormat: "CODE_ZIP"
+          OutputArtifacts:
+            - Name: GitSource
+          RunOrder: '1'
+      - Name: BuildEditor
+        Actions:
+        - Name: CreateStack
+          Namespace: editor-stack
+          ActionTypeId:
+            Category: Deploy
+            Owner: AWS
+            Provider: CloudFormation
+            Version: '1'
+          InputArtifacts:
+            - Name: GitSource
+          Configuration:
+            ActionMode: REPLACE_ON_FAILURE
+            RoleArn:
+              Fn::ImportValue:
+                !Sub "${Environment}-ci-cfn-role-arn"
+            Capabilities: CAPABILITY_NAMED_IAM,CAPABILITY_AUTO_EXPAND
+            StackName: !Ref EditorStackName
+            TemplatePath: !Sub "GitSource::${EditorTemplateFile}"
+            ParameterOverrides: !Sub '{"WebSiteBucketName" : "${EditorWebSiteBucketName}", "PublishBucketName" : "${PublishBucketName}","IdentityStackName":"${IdentityStackName}","Environment":"${Environment}","NamePrefix":"${NamePrefix}"}'
+          RunOrder: '1'
+        - Name: BuildEditor
+          ActionTypeId:
+            Category: Build
+            Owner: AWS
+            Provider: CodeBuild
+            Version: '1'
+          InputArtifacts:
+            - Name: GitSource
+          OutputArtifacts:
+            - Name: editorbuild
+          Configuration:
+            ProjectName: !Ref EditorBuildProject
+            PrimarySource: GitSource
+            EnvironmentVariables: '[{"name":"CLOUDFRONT","value":"#{editor-stack.CloudFrontDomain}","type":"PLAINTEXT"},{"name":"IDENTITYPOOLID","value":"#{editor-stack.CMSIdentityPoolId}","type":"PLAINTEXT"},{"name":"USERPOOLID","value":"#{editor-stack.CMSUserPoolId}","type":"PLAINTEXT"},{"name":"CLIENTID","value":"#{editor-stack.CMSClientId}","type":"PLAINTEXT"}]'
+          RunOrder: '2'
+        - Name: DeployWebSite
+          ActionTypeId:
+            Category: Deploy
+            Owner: AWS
+            Provider: S3
+            Version: '1'
+          InputArtifacts:
+            - Name: editorbuild
+          Configuration:
+            BucketName: !Ref EditorWebSiteBucketName
+            Extract: true
+          RunOrder: '3'
+      - Name: CleanUpResources
+        Actions:
+        - Name: ApproveTestStack
+          ActionTypeId:
+            Category: Approval
+            Owner: AWS
+            Provider: Manual
+            Version: '1'
+          Configuration:
+            NotificationArn:
+              Fn::ImportValue:
+                !Sub "${Environment}-ci-sns-topic-arn"
+            CustomData: !Sub 'Do you want to delete the ${EditorStackName} stack?'
+          RunOrder: '1'
+        - Name: DeleteTestStack
+          ActionTypeId:
+            Category: Deploy
+            Owner: AWS
+            Provider: CloudFormation
+            Version: '1'
+          Configuration:
+            ActionMode: DELETE_ONLY
+            RoleArn:
+              Fn::ImportValue:
+                !Sub "${Environment}-ci-cfn-role-arn"
+            StackName: !Ref EditorStackName
+          RunOrder: '2'

@@ -1,6 +1,55 @@
 AWSTemplateFormatVersion: '2010-09-09'
 
 Resources:
+
+  DevOpsEditorPolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      ManagedPolicyName: cms-devops-editor-managed-policy
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Action:
+              - 'cognito-idp:DescribeUserPool'
+              - 'cognito-idp:CreateUserPool'
+              - 'cognito-idp:UpdateUserPool'
+              - 'cognito-idp:DeleteUserPool'
+              - 'cognito-idp:DescribeUserPoolClient'
+              - 'cognito-idp:CreateUserPoolClient'
+              - 'cognito-idp:UpdateUserPoolClient'
+              - 'cognito-idp:DeleteUserPoolClient'
+              - 'cognito-idp:TagResource'
+              - 'cognito-idp:UntagResource'
+              - 'cognito-idp:AddCustomAttributes'
+              - 'cognito-idp:CreateUserPoolDomain'
+              - 'cognito-idp:UpdateUserPoolDomain'
+              - 'cognito-idp:DeleteUserPoolDomain'
+              - 'cognito-idp:DescribeUserPoolDomain'
+            Effect: Allow
+            Resource: !Sub "arn:aws:cognito-idp:*:${AWS::AccountId}:userpool/*"
+          - Action:
+              - 'cognito-identity:DescribeIdentityPool'
+              - 'cognito-identity:UpdateIdentityPool'
+              - 'cognito-identity:SetIdentityPoolRoles'
+              - 'cognito-identity:GetIdentityPoolRoles'
+              - 'cognito-identity:CreateIdentityPool'
+              - 'cognito-identity:DeleteIdentityPool'
+            Effect: Allow
+            Resource: !Sub "arn:aws:cognito-identity:*:${AWS::AccountId}:identitypool/*"
+
+  DevOpsLocalPolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      ManagedPolicyName: cms-devops-testing-managed-policy
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Action:
+              - 's3:*'
+            Effect: Allow
+            Resource:
+              - !Sub "arn:aws:s3:::cms-*-local*"
+
   DevOpsMainPolicy:
     Type: AWS::IAM::ManagedPolicy
     Properties:
@@ -99,6 +148,8 @@ Resources:
         - "arn:aws:iam::aws:policy/AmazonSNSReadOnlyAccess"
         - "arn:aws:iam::aws:policy/AWSCloudFormationReadOnlyAccess"
         - !Ref DevOpsMainPolicy
+        - !Ref DevOpsEditorPolicy
+        - !Ref DevOpsLocalPolicy
 
 
   GitConnection:

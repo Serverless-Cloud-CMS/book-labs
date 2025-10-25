@@ -8,6 +8,15 @@ output "sns-topic-export-name" {
   value = module.shared-infra.sns-topic-export-name
 }
 
+# Auth Subdomain
+output "auth-subdomain" {
+  value = module.editor-local-ci.auth-subdomain
+}
+
 output "deployment-prefix" {
   value = module.cms-ci.deployment-prefix
+}
+
+output "editor-prefix" {
+  value = "${module.editor-local-ci.editor-prefix}-staticsite"
 }

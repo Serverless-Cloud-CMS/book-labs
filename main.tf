@@ -16,12 +16,20 @@ module "web-ci" {
   depends_on = [module.shared-infra]
 }
 
-# Main CMS CI Pipeline Setup
+# Create the CI/CD pipeline for the CMS
 module "cms-ci" {
   source     = "./cms/ci"
   repository = var.repository
-  branch     = "lab6"
+  branch     = "lab7"
   region     = var.region
+  depends_on = [module.shared-infra]
+}
+
+# Create the CI/CD pipeline for the Editor
+module "editor-local-ci" {
+  source     = "./editor/ci"
+  repository = var.repository
+  branch     = "lab7"
   depends_on = [module.shared-infra]
 }
 

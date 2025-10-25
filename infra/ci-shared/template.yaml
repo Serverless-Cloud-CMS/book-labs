@@ -79,6 +79,30 @@ Resources:
                 Effect: Allow
                 Resource: !Sub "arn:aws:iam::${AWS::AccountId}:policy/cms-*"
               - Action:
+                  - 'cognito-idp:DescribeUserPool'
+                  - 'cognito-idp:CreateUserPool'
+                  - 'cognito-idp:UpdateUserPool'
+                  - 'cognito-idp:DeleteUserPool'
+                  - 'cognito-idp:DescribeUserPoolClient'
+                  - 'cognito-idp:CreateUserPoolClient'
+                  - 'cognito-idp:UpdateUserPoolClient'
+                  - 'cognito-idp:DeleteUserPoolClient'
+                  - 'cognito-idp:CreateUserPoolDomain'
+                  - 'cognito-idp:UpdateUserPoolDomain'
+                  - 'cognito-idp:DeleteUserPoolDomain'
+                  - 'cognito-idp:DescribeUserPoolDomain'
+                Effect: Allow
+                Resource: !Sub "arn:aws:cognito-idp:*:${AWS::AccountId}:userpool/*"
+              - Action:
+                  - 'cognito-identity:DescribeIdentityPool'
+                  - 'cognito-identity:UpdateIdentityPool'
+                  - 'cognito-identity:SetIdentityPoolRoles'
+                  - 'cognito-identity:GetIdentityPoolRoles'
+                  - 'cognito-identity:CreateIdentityPool'
+                  - 'cognito-identity:DeleteIdentityPool'
+                Effect: Allow
+                Resource: !Sub "arn:aws:cognito-identity:*:${AWS::AccountId}:identitypool/*"
+              - Action:
                   - "iam:CreateUser"
                   - "iam:DeleteUser"
                 Effect: Deny
