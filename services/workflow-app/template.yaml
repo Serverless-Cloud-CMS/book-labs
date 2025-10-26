@@ -1,0 +1,253 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+
+Metadata:
+  AWS::ServerlessRepo::Application:
+    Name: cmslab-workflow-app
+    Description: Sample SAM Template for CMS-Workflow
+    Author: "Josh Remy"
+    SpdxLicenseId: Apache-2.0
+    LicenseUrl: LICENSE
+    ReadmeUrl: README.md
+    Labels: ['tests']
+    HomePageUrl: "https://github.com/joshua-remy/cms-tutorials/services/workflow-app"
+    SemanticVersion: 7.1.2
+    SourceCodeUrl: "https://github.com/joshua-remy/cms-tutorials/services/workflow-app"
+
+Parameters:
+  EventBusName:
+    Type: String
+  ContentPublishedEventSource:
+    Type: String
+  ContentReleasedEventSource:
+    Type: String
+  ContentApprovedEventSource:
+    Type: String
+  MetaDataPrefix:
+    Type: String
+  WorkflowBucket:
+    Type: String
+  PreviewPublishBucket:
+    Type: String
+  ReleasePublishBucket:
+    Type: String
+  DeploymentPrefix:
+    Type: String
+  TransformBucket:
+    Type: String
+
+Description: >
+  Workflow Example for CMS Orchestration
+
+Globals:
+  Function:
+    Timeout: 5
+
+Resources:
+  logging:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${DeploymentPrefix}"
+      RetentionInDays: 7
+
+  content:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: src/index.processContentPublished
+      Timeout: 8
+      Runtime: nodejs20.x
+      Policies:
+        - AWSLambdaExecute # Managed Policy
+        - Version: '2012-10-17' # Policy Document
+          Statement:
+            - Effect: Allow
+              Action:
+                - "s3:*"
+              Resource:
+                - !Sub "arn:aws:s3:::${WorkflowBucket}/*"
+                - !Sub "arn:aws:s3:::${WorkflowBucket}*"
+      Environment:
+        Variables:
+          WORKFLOW_PUBLISH_BUCKET: !Ref WorkflowBucket
+          PREVIEW_PUBLISH_BUCKET: !Ref PreviewPublishBucket
+          RELEASE_PUBLISH_BUCKET: !Ref ReleasePublishBucket
+          WORKFLOW_PUBLISH_BUCKET_PREFIX: !Ref MetaDataPrefix
+      LoggingConfig:
+        LogGroup: !Ref logging
+      Layers:
+        - !Ref DataLayer
+      Events:
+        eb:
+          Type: EventBridgeRule
+          Properties:
+            EventBusName: !Ref EventBusName
+            Pattern:
+              source:
+                - !Ref ContentPublishedEventSource
+                - !Ref ContentReleasedEventSource
+    Metadata: # Manage esbuild properties
+      BuildMethod: esbuild
+      BuildProperties:
+        Format: esm
+        Minify: true
+        Target: es2022
+        OutExtension:
+          - .js=.mjs
+        Sourcemap: false
+        EntryPoints:
+          - src/index.ts
+        External:
+          - '/opt/nodejs/*'
+        Banner:
+          - js=import { createRequire } from 'module';
+            const require = createRequire(import.meta.url);
+
+  release:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: src/index.processContentRelease
+      Timeout: 8
+      Runtime: nodejs20.x
+      Policies:
+        - AWSLambdaExecute # Managed Policy
+        - Version: '2012-10-17' # Policy Document
+          Statement:
+            - Effect: Allow
+              Action:
+                - "s3:*"
+              Resource:
+                - !Sub "arn:aws:s3:::${PreviewPublishBucket}/*"
+                - !Sub "arn:aws:s3:::${ReleasePublishBucket}/*"
+                - !Sub "arn:aws:s3:::${PreviewPublishBucket}*"
+                - !Sub "arn:aws:s3:::${ReleasePublishBucket}*"
+      Environment:
+        Variables:
+          WORKFLOW_PUBLISH_BUCKET: !Ref WorkflowBucket
+          PREVIEW_PUBLISH_BUCKET: !Ref PreviewPublishBucket
+          RELEASE_PUBLISH_BUCKET: !Ref ReleasePublishBucket
+          WORKFLOW_PUBLISH_BUCKET_PREFIX: !Ref MetaDataPrefix
+      LoggingConfig:
+        LogGroup: !Ref logging
+      Layers:
+        - !Ref DataLayer
+      Events:
+        eb:
+          Type: EventBridgeRule
+          Properties:
+            EventBusName: !Ref EventBusName
+            Pattern:
+              source:
+                - !Ref ContentApprovedEventSource
+    Metadata: # Manage esbuild properties
+      BuildMethod: esbuild
+      BuildProperties:
+        Format: esm
+        Minify: true
+        Target: es2022
+        OutExtension:
+          - .js=.mjs
+        Sourcemap: false
+        EntryPoints:
+          - src/index.ts
+        External:
+          - '/opt/nodejs/*'
+        Banner:
+          - js=import { createRequire } from 'module';
+            const require = createRequire(import.meta.url);
+
+  catalogUpdates:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: src/index.processCatalogUpdates
+      Timeout: 5
+      Runtime: nodejs20.x
+      Policies:
+        - AWSLambdaExecute # Managed Policy
+        - EventBridgePutEventsPolicy:
+            EventBusName: !Ref EventBusName
+        - Version: '2012-10-17' # Policy Document
+          Statement:
+            - Effect: Allow
+              Action:
+                - "s3:*"
+              Resource:
+                - !Sub "arn:aws:s3:::${PreviewPublishBucket}/*"
+                - !Sub "arn:aws:s3:::${ReleasePublishBucket}/*"
+                - !Sub "arn:aws:s3:::${PreviewPublishBucket}*"
+                - !Sub "arn:aws:s3:::${ReleasePublishBucket}*"
+                - !Sub "arn:aws:s3:::${WorkflowBucket}/*"
+                - !Sub "arn:aws:s3:::${WorkflowBucket}*"
+            - Effect: "Allow"
+              Action:
+                - "s3:GetObject"
+                - "s3:ListBucket"
+              Resource:
+                - !Sub "arn:aws:s3:::${TransformBucket}/*"
+                - !Sub "arn:aws:s3:::${TransformBucket}*"
+      Environment:
+        Variables:
+          RELEASE_PUBLISH_BUCKET: !Ref ReleasePublishBucket
+          PREVIEW_PUBLISH_BUCKET: !Ref PreviewPublishBucket
+          WORKFLOW_PUBLISH_BUCKET: !Ref WorkflowBucket
+          WORKFLOW_PUBLISH_BUCKET_PREFIX: !Ref MetaDataPrefix
+          TRANSFORM_PUBLISH_BUCKET: !Ref TransformBucket
+          WORKFLOW_EVENT_BUS: !Ref EventBusName
+      LoggingConfig:
+        LogGroup: !Ref logging
+      Layers:
+        - !Ref DataLayer
+      Events:
+        eb:
+          Type: EventBridgeRule
+          Properties:
+            EventBusName: !Ref EventBusName
+            Pattern:
+              source:
+                - "workflow.catalog.updated"
+    Metadata: # Manage esbuild properties
+      BuildMethod: esbuild
+      BuildProperties:
+        Format: esm
+        Minify: true
+        Target: es6
+        OutExtension:
+          - .js=.mjs
+        Sourcemap: false
+        EntryPoints:
+          - src/index.ts
+        External:
+          - '/opt/nodejs/*' # Exclude layer code
+        Banner:
+          - js=import { createRequire } from 'module';
+            const require = createRequire(import.meta.url);
+
+  WorkflowDataBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: "Retain"
+    Properties:
+      BucketName: !Ref WorkflowBucket
+      AccessControl: "Private"
+      VersioningConfiguration:
+        Status: Enabled
+      CorsConfiguration:
+        CorsRules:
+          - AllowedHeaders: [ '*' ]
+            AllowedMethods: [ GET,PUT,POST,HEAD ]
+            AllowedOrigins: [ '*' ]
+            MaxAge: '3600'
+
+  DataLayer:
+    Type: "AWS::Serverless::LayerVersion"
+    Properties:
+      LayerName: !Sub "${DeploymentPrefix}-layer-transform"
+      Description: "Code for CMS Processes and Data Moves"
+      ContentUri: ../shared/dist
+      CompatibleRuntimes:
+        - nodejs20.x
+      LicenseInfo: 'Available under the MIT-0 license.'
+      RetentionPolicy: Retain
+    Metadata:
+      BuildMethod: nodejs20.x

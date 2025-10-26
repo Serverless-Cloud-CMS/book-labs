@@ -1,0 +1,16 @@
+{
+  "postKey": "basic_media_post",
+  "src": "stage/basic_media_post.json",
+  "published_data": {
+    "id": "1fd19540-d98e-4dc2-97cd-574455873d29",
+    "key": "published/basic_media_post.1fd19540-d98e-4dc2-97cd-574455873d29.json"
+  },
+  "srcVersion": "Gb5OTgYmGpUrcu2SYek_dMsIHGEyI.vh",
+  "key": "published/basic_media_post.1fd19540-d98e-4dc2-97cd-574455873d29.json",
+  "source": {
+    "key": "published/transformed/basic_media_post.e39f6766-a5c5-4b03-8981-85b8d02553cf.json"
+  },
+  "preview": {
+    "catalogEntryUri": "/#/post/%2Fdata%2Fcatalog%2Fcontent%2Fbasic_media_post.e39f6766-a5c5-4b03-8981-85b8d02553cf.Gb5OTgYmGpUrcu2SYek_dMsIHGEyI.vh"
+  }
+}

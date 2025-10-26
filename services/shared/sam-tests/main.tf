@@ -42,13 +42,26 @@ resource "local_file" "test-env" {
     "INDEX_NOTIFICATION_SOURCE": "testing",
     "INDEX_NOTIFICATION_BUS": "${aws_cloudformation_stack.test-resources.outputs["TestBridge"]}"
   },
+  "release": {
+    "WORKFLOW_PUBLISH_BUCKET": "${aws_cloudformation_stack.test-resources.outputs["TestBucket"]}",
+    "PREVIEW_PUBLISH_BUCKET": "${aws_cloudformation_stack.test-resources.outputs["TestBucket"]}",
+    "RELEASE_PUBLISH_BUCKET": "${aws_cloudformation_stack.test-resources.outputs["TestBucket"]}",
+    "WORKFLOW_PUBLISH_BUCKET_PREFIX": "metadata/"
+  },
+  "content": {
+    "WORKFLOW_PUBLISH_BUCKET": "${aws_cloudformation_stack.test-resources.outputs["TestBucket"]}",
+    "PREVIEW_PUBLISH_BUCKET": "${aws_cloudformation_stack.test-resources.outputs["TestBucket"]}",
+    "RELEASE_PUBLISH_BUCKET": "${aws_cloudformation_stack.test-resources.outputs["TestBucket"]}",
+    "WORKFLOW_PUBLISH_BUCKET_PREFIX": "metadata/"
+  },
   "TestRoles": {
     "TransformRole": "${aws_cloudformation_stack.test-resources.outputs["TestRole"]}",
-    "IndexerRole": "${aws_cloudformation_stack.test-resources.outputs["TestIndexerRole"]}"
+    "IndexerRole": "${aws_cloudformation_stack.test-resources.outputs["TestIndexerRole"]}",
+    "WorkflowRole": "${aws_cloudformation_stack.test-resources.outputs["TestWorkflowRole"]}"
   }
 }
 EOT
-  filename = "services/shared/sam-tests/local.json"
+  filename = "${path.module}/local.json"
   depends_on = [aws_cloudformation_stack.test-resources]
 }
 
@@ -58,4 +71,8 @@ output "test-bucket" {
 
 output "test-role" {
   value = "${aws_cloudformation_stack.test-resources.outputs["TestRole"]}"
+}
+
+output "test-bridge" {
+  value = "${aws_cloudformation_stack.test-resources.outputs["TestBridge"]}"
 }

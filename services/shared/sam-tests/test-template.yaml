@@ -70,6 +70,30 @@ Resources:
                 Effect: Allow
                 Resource: !GetAtt EB.Arn
 
+
+  TestWorkflowRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub "${TestPrefix}-workflow-role"
+      AssumeRolePolicyDocument:
+        Statement:
+          - Action: [ 'sts:AssumeRole' ]
+            Effect: Allow
+            Principal:
+              AWS: !Sub 'arn:aws:iam::${AWS::AccountId}:user/cms-devops'
+        Version: '2012-10-17'
+      Policies:
+        - PolicyName: TestRole
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Action:
+                  - "s3:*"
+                Effect: Allow
+                Resource:
+                  - !Sub "arn:aws:s3:::${TestContentBucket}/*"
+                  - !Sub "arn:aws:s3:::${TestContentBucket}"
+
   TestContentBucket:
     Type: AWS::S3::Bucket
     DeletionPolicy: "Delete"
@@ -103,11 +127,16 @@ Outputs:
       Name: !Sub ${AWS::StackName}-event-bridge
   TestRole:
     Value: !GetAtt TestRole.Arn
-    Description: Testing event Bridge
+    Description: Test Transformer Role
     Export:
       Name: !Sub ${AWS::StackName}-test-role
   TestIndexerRole:
     Value: !GetAtt TestIndexerRole.Arn
-    Description: Testing event Bridge
+    Description: Test Indexer Role
     Export:
       Name: !Sub ${AWS::StackName}-test-indexer-role
+  TestWorkflowRole:
+    Value: !GetAtt TestWorkflowRole.Arn
+    Description: Test Workflow Role
+    Export:
+      Name: !Sub ${AWS::StackName}-test-workflow-role

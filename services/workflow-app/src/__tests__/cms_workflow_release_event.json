@@ -1,0 +1,19 @@
+{
+  "version": "0",
+  "id": "e607fd50-28a9-fbbb-96f1-25003801ab4b",
+  "detail-type": "content-changes",
+  "source": "content.released",
+  "account": "829043575575",
+  "time": "2025-02-19T02:25:34Z",
+  "region": "us-east-1",
+  "resources": [],
+  "detail": {
+    "post_id": "1828dndn-12b0-4129-940d-77ee4008339c",
+    "post_key": "ready-to-publish/basic_post_transformed.json",
+    "post_srcVersion": "d19136c8-a4e0-4573-9463-c39e8ef5200e",
+    "post_srcKey": "stage/basic_post.json",
+    "post_uri": "/#/post/%2Fdata%2Fcatalog%2Fcontent%2FLab12.98bf13ec-12b0-4129-940d-77ee4008339c.null",
+    "post_state": "published",
+    "source": "content.released"
+  }
+}

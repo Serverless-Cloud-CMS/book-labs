@@ -38,6 +38,7 @@ module "services-ci" {
   for_each = {
     transform-app = "lab9"
     indexer-api = "lab10"
+    workflow-app = "lab11"
   }
   source = "./services/ci"
   repository = var.repository
