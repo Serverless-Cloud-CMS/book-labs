@@ -1,0 +1,269 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+
+Metadata:
+  AWS::ServerlessRepo::Application:
+    Name: cmslab-indexer-api
+    Description: Sample SAM Template for CMSIndexerAPI
+    Author: "Josh Remy"
+    SpdxLicenseId: Apache-2.0
+    LicenseUrl: LICENSE
+    ReadmeUrl: README.md
+    Labels: ['tests']
+    HomePageUrl: "https://github.com/joshua-remy/cms-tutorials/services/indexer-api"
+    SemanticVersion: 7.1.4
+    SourceCodeUrl: "https://github.com/joshua-remy/cms-tutorials/services/indexer-api"
+
+Parameters:
+  ContentForIndexingBucket:
+    Type: String
+  IndexedContentBucket:
+    Type: String
+  DeploymentPrefix:
+    Type: String
+  EventBusName:
+    Type: String
+  WorkflowEventBusName:
+    Type: String
+  ContentReadyEventSource:
+    Type: String
+  ContentPublishedEventSource:
+    Type: String
+  ContentIndexEnvironment:
+    Type: String
+    Default: "preview"
+  KeyPublishPrefix:
+    Type: String
+    Default: "ready-to-publish/"
+  IndexTitle:
+    Type: String
+    Default: "CMS Site"
+  IndexVersion:
+    Type: String
+    Default: "1.0.0"
+
+
+
+Description: >
+  CMS Indexer API for providing a catalog view of content
+
+Globals:
+  Function:
+    Timeout: 10
+
+Resources:
+  logging:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${DeploymentPrefix}"
+      RetentionInDays: 7
+
+
+  IndexedContentPublishBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: "Retain"
+    Properties:
+      BucketName: !Ref ContentForIndexingBucket
+      AccessControl: "Private"
+      VersioningConfiguration:
+        Status: Enabled
+
+  DataLayer:
+    Type: "AWS::Serverless::LayerVersion"
+    Properties:
+      LayerName: !Sub "${DeploymentPrefix}-layer-transform"
+      Description: "Code for CMS Processes and Data Moves"
+      ContentUri: ../shared/dist
+      CompatibleRuntimes:
+        - nodejs20.x
+      LicenseInfo: 'Available under the MIT-0 license.'
+      RetentionPolicy: Retain
+    Metadata:
+      BuildMethod: nodejs20.x
+
+  indexer:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      FunctionName: !Sub "${DeploymentPrefix}-s3indexer"
+      Handler: src/index.contentS3Index
+      Runtime: nodejs20.x
+      Layers:
+        - !Ref DataLayer
+      Policies:
+        - AWSLambdaExecute # Managed Policy
+        - EventBridgePutEventsPolicy:
+            EventBusName: !Ref EventBusName
+        - EventBridgePutEventsPolicy:
+            EventBusName: !Ref WorkflowEventBusName
+        - Version: '2012-10-17' # Policy Document
+          Statement:
+            - Effect: Allow
+              Action:
+                - s3:*
+              Resource:
+                - !Sub "arn:aws:s3:::${ContentForIndexingBucket}/*"
+                - !Sub "arn:aws:s3:::${IndexedContentBucket}/*"
+                - !Sub "arn:aws:s3:::${ContentForIndexingBucket}*"
+                - !Sub "arn:aws:s3:::${IndexedContentBucket}*"
+        - Version: '2012-10-17' # Policy Document
+          Statement:
+            - Effect: Allow
+              Action:
+                - 'bedrock:invokeModel'
+              Resource:
+                - 'arn:aws:bedrock:us-east-1::foundation-model/amazon.nova-micro-v1:0'
+      Environment:
+        Variables:
+          PUBLISH_BUCKET: !Ref ContentForIndexingBucket
+          SITE_BUCKET: !Ref IndexedContentBucket
+          INDEX_CONTENT_TYPE: !Ref ContentIndexEnvironment
+          INDEX_NOTIFICATION_SOURCE: !Ref ContentPublishedEventSource
+          INDEX_NOTIFICATION_BUS: !Sub "arn:${AWS::Partition}:events:${AWS::Region}:${AWS::AccountId}:event-bus/${WorkflowEventBusName}"
+          LIBRARY_LOCATION: "/opt/nodejs"
+          CMS_SITE_TITLE: !Ref IndexTitle
+          CMS_SITE_VERSION: !Ref IndexVersion
+      LoggingConfig:
+          LogGroup: !Ref logging
+      Events:
+        S3Trigger:
+          Type: S3
+          Properties:
+            Bucket: !Ref IndexedContentPublishBucket
+            Events: s3:ObjectCreated:*
+            Filter:
+              S3Key:
+                Rules:
+                  - Name: prefix
+                    Value: !Ref KeyPublishPrefix
+                  - Name: suffix
+                    Value: .json
+        eb:
+          Type: EventBridgeRule
+          Properties:
+            EventBusName: !Ref EventBusName
+            Pattern:
+              source:
+                - !Ref ContentReadyEventSource
+    Metadata: # Manage esbuild properties
+      BuildMethod: esbuild
+      BuildProperties:
+        Format: esm
+        Minify: true
+        Target: es6
+        OutExtension:
+          - .js=.mjs
+        Sourcemap: false
+        EntryPoints:
+          - src/index.ts
+        External:
+          - '/opt/nodejs/*' # Exclude layer code
+                
+  catalogIndexer:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      FunctionName: !Sub "${DeploymentPrefix}-catalogindexer"
+      Handler: src/index.catalogUpdate
+      Runtime: nodejs20.x
+      Layers:
+        - !Ref DataLayer
+      Policies:
+        - AWSLambdaExecute # Managed Policy
+        - EventBridgePutEventsPolicy:
+            EventBusName: !Ref EventBusName
+        - Version: '2012-10-17' # Policy Document
+          Statement:
+            - Effect: Allow
+              Action:
+                - s3:*
+              Resource:
+                - !Sub "arn:aws:s3:::${ContentForIndexingBucket}/*"
+                - !Sub "arn:aws:s3:::${IndexedContentBucket}/*"
+                - !Sub "arn:aws:s3:::${ContentForIndexingBucket}*"
+                - !Sub "arn:aws:s3:::${IndexedContentBucket}*"
+      Environment:
+        Variables:
+          PUBLISH_BUCKET: !Ref ContentForIndexingBucket
+          SITE_BUCKET: !Ref IndexedContentBucket
+          INDEX_CONTENT_TYPE: !Ref ContentIndexEnvironment
+          LIBRARY_LOCATION: "/opt/nodejs"
+      LoggingConfig:
+          LogGroup: !Ref logging
+      Events:
+        eb:
+          Type: EventBridgeRule
+          Properties:
+            EventBusName: !Ref WorkflowEventBusName
+            Pattern:
+              source:
+                - "index.catalog.updated"
+    Metadata: # Manage esbuild properties
+      BuildMethod: esbuild
+      BuildProperties:
+        Format: esm
+        Minify: true
+        Target: es6
+        OutExtension:
+          - .js=.mjs
+        Sourcemap: false
+        EntryPoints:
+          - src/index.ts
+        External:
+          - '/opt/nodejs/*' # Exclude layer code
+
+
+  WebAPIBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: "Delete"
+    Properties:
+      BucketName:
+        Ref:
+          IndexedContentBucket
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: false
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: ObjectWriter
+      WebsiteConfiguration:
+        IndexDocument: index.html
+        ErrorDocument: 404.html
+      CorsConfiguration:
+        CorsRules:
+          - AllowedHeaders: ['*']
+            AllowedMethods: [GET]
+            AllowedOrigins: ['*']
+            MaxAge: '3600'
+
+  SiteBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket:
+        Ref:
+          WebAPIBucket
+      PolicyDocument:
+        Id: MyPolicy
+        Statement:
+          - Sid: PublicReadForGetBucketObjects
+            Effect: Allow
+            Principal: '*'
+            Action: 's3:GetObject'
+            Resource:
+              Fn::Join:
+                - ''
+                - - 'arn:aws:s3:::'
+                  -
+                    Ref:
+                      WebAPIBucket
+                  - /*
+Outputs:
+  APIURL:
+    Description: "API endpoint URL for Catalog"
+    Value: !Sub
+      - "${url}/"
+      - url: !GetAtt WebAPIBucket.WebsiteURL
+  CONTENTURL:
+    Description: "API endpoint URL for Content"
+    Value: !Sub
+      - "${url}/"
+      - url: !GetAtt WebAPIBucket.WebsiteURL

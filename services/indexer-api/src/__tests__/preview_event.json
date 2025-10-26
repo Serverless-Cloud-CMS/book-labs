@@ -1,0 +1,28 @@
+{
+  "version": "0",
+  "id": "ed68aad4-6c49-8768-fb19-e6215b211b10",
+  "detail-type": "content-changes",
+  "source": "io.buildcloudcms.content.ready",
+  "account": "829043575575",
+  "time": "2025-07-16T02:26:31Z",
+  "region": "us-west-2",
+  "resources": [],
+  "detail": {
+    "transform": {
+      "status": "Content Transform Success",
+      "event": "ObjectCreated:Put",
+      "post": {
+        "key": "ready-to-publish/basic_post_transformed.json",
+        "published_data": {
+          "id": "a061fbf4-adf5-4944-b6c0-703df28d0055",
+          "key": "stage/basic_post_transformed.json",
+          "published_date": "2025-07-16T02:26:24.947Z"
+        },
+        "bucket": "",
+        "ai_image_generated": false,
+        "name": "ObjectCreated:Put"
+      }
+    },
+    "source": "io.buildcloudcms.content.x"
+  }
+}

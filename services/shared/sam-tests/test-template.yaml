@@ -43,6 +43,33 @@ Resources:
                   - 'arn:aws:bedrock:us-west-2::foundation-model/stability.stable-image-core-v1:1'
                   - !Sub "arn:aws:bedrock:*:${AWS::AccountId}:inference-profile/us.amazon.nova-micro-v1:0"
 
+  TestIndexerRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Sub "${TestPrefix}-indexer-role"
+      AssumeRolePolicyDocument:
+        Statement:
+          - Action: [ 'sts:AssumeRole' ]
+            Effect: Allow
+            Principal:
+              AWS: !Sub 'arn:aws:iam::${AWS::AccountId}:user/cms-devops'
+        Version: '2012-10-17'
+      Policies:
+        - PolicyName: TestRole
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Action:
+                  - "s3:*"
+                Effect: Allow
+                Resource:
+                  - !Sub "arn:aws:s3:::${TestContentBucket}/*"
+                  - !Sub "arn:aws:s3:::${TestContentBucket}"
+              - Action:
+                  - "events:*"
+                Effect: Allow
+                Resource: !GetAtt EB.Arn
+
   TestContentBucket:
     Type: AWS::S3::Bucket
     DeletionPolicy: "Delete"
@@ -79,3 +106,8 @@ Outputs:
     Description: Testing event Bridge
     Export:
       Name: !Sub ${AWS::StackName}-test-role
+  TestIndexerRole:
+    Value: !GetAtt TestIndexerRole.Arn
+    Description: Testing event Bridge
+    Export:
+      Name: !Sub ${AWS::StackName}-test-indexer-role

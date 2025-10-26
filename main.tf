@@ -35,10 +35,15 @@ module "editor-local-ci" {
 
 # Create the CI/CD pipeline for the Lambda Services
 module "services-ci" {
+  for_each = {
+    transform-app = "lab9"
+    indexer-api = "lab10"
+  }
   source = "./services/ci"
   repository = var.repository
+  branch = each.value
+  app-key = each.key
   depends_on = [module.shared-infra]
-  branch = "lab9"
 }
 
 // Added in Lab 9 for Lambda Local Testing Setup
@@ -46,4 +51,5 @@ module "services-shared-testing" {
   source = "./services/shared/sam-tests"
   depends_on = [module.shared-infra]
 }
+
 

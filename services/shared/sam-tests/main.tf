@@ -35,8 +35,16 @@ resource "local_file" "test-env" {
     "NOTIFICATION_EVENT_SOURCE": "testing",
     "NOTIFICATION_ENDPOINT": "${aws_cloudformation_stack.test-resources.outputs["TestBridge"]}"
   },
+  "indexer": {
+    "PUBLISH_BUCKET": "${aws_cloudformation_stack.test-resources.outputs["TestBucket"]}",
+    "SITE_BUCKET": "${aws_cloudformation_stack.test-resources.outputs["TestBucket"]}",
+    "LIBRARY_LOCATION": "/opt/nodejs",
+    "INDEX_NOTIFICATION_SOURCE": "testing",
+    "INDEX_NOTIFICATION_BUS": "${aws_cloudformation_stack.test-resources.outputs["TestBridge"]}"
+  },
   "TestRoles": {
-    "TransformRole": "${aws_cloudformation_stack.test-resources.outputs["TestRole"]}"
+    "TransformRole": "${aws_cloudformation_stack.test-resources.outputs["TestRole"]}",
+    "IndexerRole": "${aws_cloudformation_stack.test-resources.outputs["TestIndexerRole"]}"
   }
 }
 EOT

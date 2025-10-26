@@ -1,0 +1,17 @@
+{
+  "version": "0",
+  "id": "55043351-f8f2-8b44-1bd9-2d18186dc755",
+  "detail-type": "site-updates",
+  "source": "index.catalog.updated",
+  "account": "829043575575",
+  "time": "2025-07-18T12:52:00Z",
+  "region": "us-east-1",
+  "resources": [],
+  "detail": {
+    "catalog_id": "1828dndn-12b0-4129-940d-77ee4008339c",
+    "catalog_title": "Catalog Title",
+    "catalog_image_key": "workflow/catalog/images/image.jpg",
+    "catalog_description": "A Catalog about news of some kind.",
+    "source": "site.updates"
+  }
+}

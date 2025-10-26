@@ -1,7 +1,7 @@
-variable "repository" {
-}
-variable "branch" {}
 
+variable "repository" {}
+variable "branch" {}
+variable "app-key" {}
 # Use a Random ID Generator to keep some things unique.
 resource "random_id" "server" {
   keepers = {
@@ -19,14 +19,14 @@ locals {
 
 
 # The actual CloudformationStack for the CI/CD Pipeline
-resource "aws_cloudformation_stack" "transform-app" {
-  name = "${local.namespace-id}-transform"
+resource "aws_cloudformation_stack" "svc-app" {
+  name = "${local.namespace-id}-${var.app-key}"
   template_body = file("${path.module}/ci-pipeline.yaml")
   parameters = {
-    PipelineName ="${local.namespace}-transform-${var.branch}"
+    PipelineName ="${local.namespace}-${var.app-key}-${var.branch}"
     Repository = var.repository
     BranchName = var.branch
-    AppRoot = "services/transform-app"
+    AppRoot = "services/${var.app-key}"
     Environment = local.env
   }
   tags = {
