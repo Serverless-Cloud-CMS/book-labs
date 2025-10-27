@@ -162,6 +162,19 @@ Resources:
                   - "iam:DeleteUser"
                 Effect: Deny
                 Resource: '*'
+              - Action:
+                  - 'dynamodb:*'
+                Effect: Allow
+                Resource:
+                  - !Sub "arn:aws:dynamodb:*:${AWS::AccountId}:table/cms-*"
+              - Action:
+                  - 'apigateway:*'
+                Effect: Allow
+                Resource:
+                  - !Sub "arn:aws:apigateway:*::/*/cms-*"
+                  - !Sub "arn:aws:apigateway:*::/tags/*"
+                  - !Sub "arn:aws:apigateway:*::/apis/*"
+                  - !Sub "arn:aws:apigateway:*::/apis*"
 
 
   CIPipelineBucketPolicy:

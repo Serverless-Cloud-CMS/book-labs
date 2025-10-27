@@ -12,7 +12,7 @@ variable "region" {}
 data "aws_caller_identity" "current" {}
 
 data "aws_serverlessapplicationrepository_application" "indexer" {
-  application_id = "arn:aws:serverlessrepo:${var.region}:${data.aws_caller_identity.current.account_id}:applications/cmslab-indexer-api"
+  application_id = "arn:aws:serverlessrepo:${var.region}:${data.aws_caller_identity.current.account_id}:applications/cmslab-dynamodb-indexer-api"
 }
 
 data "aws_serverlessapplicationrepository_application" "transform" {
