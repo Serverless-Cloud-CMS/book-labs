@@ -20,12 +20,11 @@
     "typescript-eslint": "^8.39.1"
   },
   "dependencies": {
-    "@aws-sdk/client-sfn": "3.1039.0",
     "winston": "^3.18.3",
-    "axios": "^1.12.2",
-    "@aws-sdk/client-bedrock": "^3.706.0",
-    "@aws-sdk/client-bedrock-runtime": "^3.706.0",
-    "@aws-sdk/client-kms": "^3.750.0"
+    "@aws-sdk/client-bedrock": "3.1039.0",
+    "@aws-sdk/client-bedrock-runtime": "3.1039.0",
+    "@aws-sdk/client-kms": "3.1039.0",
+    "@aws-sdk/client-sfn": "3.1039.0"
   },
   "jest": {
     "collectCoverageFrom": [

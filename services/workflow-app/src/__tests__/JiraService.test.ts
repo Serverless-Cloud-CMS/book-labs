@@ -1,9 +1,7 @@
 import JiraService from '../JiraService';
 import {PostData} from "/opt/nodejs/index.js";
-import axios from 'axios';
 import { KMSClient } from '@aws-sdk/client-kms';
 
-jest.mock('axios');
 jest.mock('@aws-sdk/client-kms');
 
 const mockSend = jest.fn();
@@ -40,47 +38,52 @@ describe('JiraService', () => {
       const svc = new JiraService(new KMSClient());
       await expect(svc.init()).rejects.toThrow('KMS did not return Plaintext');
     });
-
   });
 
   describe('createTicket', () => {
-      const postDetails: PostData = {
-          key: "adsd",
-          id: "dadasd",
-          pageHeader: {
-              id: '1',
-              title: 'Test Title',
-              categories: ['test'],
-              author: 'Tester',
-              postTemplate: 'default',
-              srcVersion: '1.0',
-              estimatedReadTime: '5 min',
-              sentiment: 'neutral',
-              accuracyScore: '0.9',
-              published_data: {},
-              src: 'source',
-          },
-          pageBody: {
-              title: 'Test Title',
-              postdate: '2025-01-01',
-              content: '<p>Test content</p>',
-              summary: 'Summary',
-              meta: {},
-          },
-          images: []
-      };
+    const postDetails: PostData = {
+      key: "adsd",
+      id: "dadasd",
+      pageHeader: {
+        id: '1',
+        title: 'Test Title',
+        categories: ['test'],
+        author: 'Tester',
+        postTemplate: 'default',
+        srcVersion: '1.0',
+        estimatedReadTime: '5 min',
+        sentiment: 'neutral',
+        accuracyScore: '0.9',
+        published_data: {},
+        src: 'source',
+      },
+      pageBody: {
+        title: 'Test Title',
+        postdate: '2025-01-01',
+        content: '<p>Test content</p>',
+        summary: 'Summary',
+        meta: {},
+      },
+      images: []
+    };
+
     it('posts ticket and returns data', async () => {
       mockSend.mockResolvedValue({ Plaintext: Buffer.from('token') });
-      (axios.request as jest.Mock).mockResolvedValue({ data: { key: 'JIRA-1' } });
+      globalThis.fetch = jest.fn().mockResolvedValue({
+        json: jest.fn().mockResolvedValue({ key: 'JIRA-1' }),
+      }) as any;
       const svc = new JiraService(new KMSClient());
-
       const result = await svc.createTicket(postDetails, 'http://preview', 'AI summary');
       expect(result).toEqual({ key: 'JIRA-1' });
-      expect(axios.request).toHaveBeenCalled();
+      expect(globalThis.fetch).toHaveBeenCalledWith(
+        'https://testdomain.atlassian.net/rest/api/2/issue',
+        expect.objectContaining({ method: 'POST' })
+      );
     });
-    it('returns error on axios failure', async () => {
+
+    it('returns error on fetch failure', async () => {
       mockSend.mockResolvedValue({ Plaintext: Buffer.from('token') });
-      (axios.request as jest.Mock).mockRejectedValue(new Error('fail'));
+      globalThis.fetch = jest.fn().mockRejectedValue(new Error('fail')) as any;
       const svc = new JiraService(new KMSClient());
       const result = await svc.createTicket(postDetails, 'http://preview', 'AI summary');
       expect(result).toBeInstanceOf(Error);
@@ -114,15 +117,21 @@ describe('JiraService', () => {
   describe('addComment', () => {
     it('posts comment and returns data', async () => {
       mockSend.mockResolvedValue({ Plaintext: Buffer.from('token') });
-      (axios.request as jest.Mock).mockResolvedValue({ data: { comment: 'ok' } });
+      globalThis.fetch = jest.fn().mockResolvedValue({
+        json: jest.fn().mockResolvedValue({ comment: 'ok' }),
+      }) as any;
       const svc = new JiraService(new KMSClient());
       const result = await svc.addComment('JIRA-1', 'hello');
       expect(result).toEqual({ comment: 'ok' });
-      expect(axios.request).toHaveBeenCalled();
+      expect(globalThis.fetch).toHaveBeenCalledWith(
+        'https://testdomain.atlassian.net/rest/api/2/issue/JIRA-1/comment',
+        expect.objectContaining({ method: 'POST' })
+      );
     });
-    it('returns error on axios failure', async () => {
+
+    it('returns error on fetch failure', async () => {
       mockSend.mockResolvedValue({ Plaintext: Buffer.from('token') });
-      (axios.request as jest.Mock).mockRejectedValue(new Error('fail'));
+      globalThis.fetch = jest.fn().mockRejectedValue(new Error('fail')) as any;
       const svc = new JiraService(new KMSClient());
       const result = await svc.addComment('JIRA-1', 'hello');
       expect(result).toBeInstanceOf(Error);
@@ -130,21 +139,26 @@ describe('JiraService', () => {
   });
 
   describe('fetch', () => {
-    it('gets ticket and returns data', async () => {
+    it('gets data and returns json', async () => {
       mockSend.mockResolvedValue({ Plaintext: Buffer.from('token') });
-      (axios.request as jest.Mock).mockResolvedValue({ data: { key: 'JIRA-1' } });
+      globalThis.fetch = jest.fn().mockResolvedValue({
+        json: jest.fn().mockResolvedValue({ key: 'JIRA-1' }),
+      }) as any;
       const svc = new JiraService(new KMSClient());
       const result = await svc.fetch('http://url');
       expect(result).toEqual({ key: 'JIRA-1' });
-      expect(axios.request).toHaveBeenCalled();
+      expect(globalThis.fetch).toHaveBeenCalledWith(
+        'http://url',
+        expect.objectContaining({ method: 'GET' })
+      );
     });
-    it('returns error on axios failure', async () => {
+
+    it('returns error on fetch failure', async () => {
       mockSend.mockResolvedValue({ Plaintext: Buffer.from('token') });
-      (axios.request as jest.Mock).mockRejectedValue(new Error('fail'));
+      globalThis.fetch = jest.fn().mockRejectedValue(new Error('fail')) as any;
       const svc = new JiraService(new KMSClient());
       const result = await svc.fetch('http://url');
       expect(result).toBeInstanceOf(Error);
     });
   });
 });
-

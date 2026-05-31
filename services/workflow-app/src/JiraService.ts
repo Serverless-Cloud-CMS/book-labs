@@ -1,4 +1,3 @@
-import axios, { AxiosRequestConfig } from 'axios';
 import { KMSClient, DecryptCommand } from '@aws-sdk/client-kms';
 import {PostData} from "/opt/nodejs/IPostData.js";
 import {TextDecoder} from "node:util";
@@ -31,7 +30,6 @@ export default class JiraService {
       if (!CiphertextBlobKey) throw new Error('JIRA_TOKEN is not set');
       const CiphertextBlob: Buffer = Buffer.from(CiphertextBlobKey, 'base64');
       const input = { CiphertextBlob };
-      // @ts-expect-error - KMSClient is not typed correctly
       const command = new DecryptCommand(input);
       const data = await this.kmsClient.send(command);
 
@@ -69,19 +67,17 @@ export default class JiraService {
       },
     };
     await this.init();
-    const request: AxiosRequestConfig = {
-      url: restURL,
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Basic ${this.auth}`,
-        Accept: 'application/json',
-      },
-      data: JSON.stringify(data),
-    };
     try {
-      const res = await axios.request(request);
-      return res.data;
+      const res = await globalThis.fetch(restURL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Basic ${this.auth}`,
+          Accept: 'application/json',
+        },
+        body: JSON.stringify(data),
+      });
+      return res.json();
     } catch (error) {
       console.error('Create Ticket Error -', error);
       return error;
@@ -97,19 +93,17 @@ export default class JiraService {
     const restURL = `${this.domain}/rest/api/2/issue/${ticketKey}/comment`;
     const data = { body: comment };
     await this.init();
-    const request: AxiosRequestConfig = {
-      url: restURL,
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Basic ${this.auth}`,
-        Accept: 'application/json',
-      },
-      data: JSON.stringify(data),
-    };
     try {
-      const res = await axios.request(request);
-      return res.data;
+      const res = await globalThis.fetch(restURL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Basic ${this.auth}`,
+          Accept: 'application/json',
+        },
+        body: JSON.stringify(data),
+      });
+      return res.json();
     } catch (error) {
       console.error('Add Comment Error -', error);
       return error;
@@ -118,17 +112,15 @@ export default class JiraService {
 
   async fetch(url: string): Promise<any> {
     await this.init();
-    const request: AxiosRequestConfig = {
-      url,
-      method: 'GET',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Basic ${this.auth}`,
-      },
-    };
     try {
-      const res = await axios.request(request);
-      return res.data;
+      const res = await globalThis.fetch(url, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Basic ${this.auth}`,
+        },
+      });
+      return res.json();
     } catch (error) {
       console.error('Fetch Failed:', error);
       return error;
