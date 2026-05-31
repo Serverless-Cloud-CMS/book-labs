@@ -43,6 +43,7 @@ Resources:
                   - 'arn:aws:bedrock:us-west-2::foundation-model/stability.stable-image-core-v1:1'
                   - !Sub "arn:aws:bedrock:*:${AWS::AccountId}:inference-profile/us.amazon.nova-micro-v1:0"
 
+
   TestIndexerRole:
     Type: AWS::IAM::Role
     Properties:
@@ -69,7 +70,6 @@ Resources:
                   - "events:*"
                 Effect: Allow
                 Resource: !GetAtt EB.Arn
-
 
   TestWorkflowRole:
     Type: AWS::IAM::Role

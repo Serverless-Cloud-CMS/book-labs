@@ -56,7 +56,7 @@ Resources:
       CodeUri: .
       Handler: src/index.processContentPublished
       Timeout: 8
-      Runtime: nodejs20.x
+      Runtime: nodejs22.x
       Policies:
         - AWSLambdaExecute # Managed Policy
         - Version: '2012-10-17' # Policy Document
@@ -109,7 +109,7 @@ Resources:
       CodeUri: .
       Handler: src/index.processContentRelease
       Timeout: 8
-      Runtime: nodejs20.x
+      Runtime: nodejs22.x
       Policies:
         - AWSLambdaExecute # Managed Policy
         - Version: '2012-10-17' # Policy Document
@@ -163,7 +163,7 @@ Resources:
       CodeUri: .
       Handler: src/index.processCatalogUpdates
       Timeout: 5
-      Runtime: nodejs20.x
+      Runtime: nodejs22.x
       Policies:
         - AWSLambdaExecute # Managed Policy
         - EventBridgePutEventsPolicy:
@@ -246,8 +246,8 @@ Resources:
       Description: "Code for CMS Processes and Data Moves"
       ContentUri: ../shared/dist
       CompatibleRuntimes:
-        - nodejs20.x
+        - nodejs22.x
       LicenseInfo: 'Available under the MIT-0 license.'
       RetentionPolicy: Retain
     Metadata:
-      BuildMethod: nodejs20.x
+      BuildMethod: nodejs22.x
