@@ -9,6 +9,21 @@ function setup() {
   echo "Enter Git Repo path ([YourGitAccountName]/[REPONAME]) for CMS Labs:"
   read n
   REPO=$n
+  echo "Enter JIRA CLOUD DOMAIN (ex: [DOMAIN].atlassian.net.  Do not add the HTTPS protocol!) for CMS Labs:"
+  read n
+  JIRA_DOMAIN=$n
+  echo "Enter JIRA PROJECT ID (ex: 102020) for CMS Labs:"
+  read n
+  JIRA_PROJECTID=$n
+  echo "Enter JIRA ISSUE ID (ex: 102020) for CMS Labs:"
+  read n
+  JIRA_ISSUEID=$n
+  echo "Enter JIRA USERNAME for CMS Labs:"
+  read n
+  JIRA_USERNAME=$n
+  echo "Enter JIRA TOKEN for CMS Labs:"
+  read n
+  JIRA_TOKEN=$n
   echo "#Init" > .local
   chmod +x .local
   echo "export TF_VAR_region=$REGION" >> .local
@@ -16,6 +31,12 @@ function setup() {
   echo "export TF_VAR_repository=$REPO" >> .local
   echo "export AWS_REGION=$REGION" >> .local
   echo "export AWS_DEFAULT_REGION=$REGION" >> .local
+  echo "export TF_VAR_jira_domain =$JIRA_DOMAIN" >> .local
+  echo "export TF_VAR_jira_projectid =$JIRA_PROJECTID" >> .local
+  echo "export TF_VAR_jira_issueid =$JIRA_ISSUEID" >> .local
+  echo "export TF_VAR_jira_username =$JIRA_USERNAME" >> .local
+  echo "export TF_VAR_jira_token =$JIRA_TOKEN" >> .local
+
 }
 
 # Check for .local, otherwise run setup

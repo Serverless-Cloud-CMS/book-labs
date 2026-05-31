@@ -1,3 +1,4 @@
+
 variable "branch" {
   type        = string
   description = "The branch of the repository to deploy"
@@ -29,3 +30,13 @@ variable "email" {
     error_message = "Email must be a valid email address"
   }
 }
+
+
+variable "jira_token" {
+  sensitive = true
+}
+variable "jira_domain" {}
+variable "jira_projectid" {}
+variable "jira_issueid" {}
+variable "jira_username" {}
+

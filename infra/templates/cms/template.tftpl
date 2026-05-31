@@ -145,8 +145,8 @@ Resources:
         PreviewPublishBucket: !Sub "$${WebSiteBucketPrefix}-preview-index"
         DeploymentPrefix:  !Sub "$${DeploymentPrefix}-workflow"
         WorkflowBucket: !Sub "$${DeploymentPrefix}-workflow"
+        TransformBucket: !Sub "${WebSiteBucketPrefix}-transform"
         MetaDataPrefix: "metadata/"
-        TransformBucket: !Sub "$${WebSiteBucketPrefix}-transform"
 
   PreviewWebStack:
     Type: AWS::CloudFormation::Stack

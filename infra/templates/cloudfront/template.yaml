@@ -113,3 +113,11 @@ Outputs:
     Value: !GetAtt WebSiteCloudFront.DomainName
     Export:
       Name: !Sub "${ProductionName}-WebSiteCFDomain"
+  WebSiteURL:
+    Value: !GetAtt WebSiteCloudFront.DomainName
+    Description: URL for website hosted on S3
+  WebStackName:
+    Value:
+      Ref:
+        AWS::StackName
+    Description: Web Stack Name

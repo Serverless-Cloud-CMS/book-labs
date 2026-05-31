@@ -1,0 +1,34 @@
+{
+  "id": "d6619cb1-5f29-4ce1-b590-f137167ff252",
+  "template": "basic",
+  "title": "Editor Updates",
+  "category": "general",
+  "published": true,
+  "released" : false,
+  "postInfo": {
+    "author": "JR",
+    "posted": "2025-01-30"
+  },
+  "content": {
+    "type": "html",
+    "body": "<p>Local test of updates.</p>"
+  },
+  "media": [],
+  "postKey": "basic_post",
+  "src": "stage/basic_post.json",
+  "published_data": {
+    "id": "1fd19540-d98e-4dc2-97cd-574455873d29",
+    "key": "ready-to-publish/basic_post_transformed_updated.json"
+  },
+  "srcVersion": "Gb5OTgYmGpUrcu2SYek_dMsIHGEyI.vh",
+  "key": "stage/basic_post.json",
+  "source": {
+    "key": "released/basic_post_transformed_updated.json"
+  },
+  "preview": {
+    "catalogEntryUri": "/#/post/%2Fdata%2Fcatalog%2Fcontent%2Fbasic_post.e39f6766-a5c5-4b03-8981-85b8d02553cf.Gb5OTgYmGpUrcu2SYek_dMsIHGEyI.vh"
+  },
+  "previous_release": {
+    "key": "released/basic_post_transformed.json"
+  }
+}

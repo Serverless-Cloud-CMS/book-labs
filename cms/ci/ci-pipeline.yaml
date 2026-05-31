@@ -149,8 +149,6 @@ Resources:
             Value: ""
           - Name: PREVIEW_BUCKET
             Value: ""
-          - Name: CATALOG_EVENT_SOURCE
-            Value: "workflow.catalog.updated"
           - Name: REGION
             Value: !Ref AWS::Region
           - Name: METADATA_PREFIX

@@ -34,6 +34,16 @@ resource "random_id" "server" {
   byte_length = 3
 }
 
+resource "aws_cloudformation_stack" "kms" {
+  name = "${local.namespace-id}-kms"
+  template_body = file("./infra/kms/template.yaml")
+  parameters = {
+    Environment = terraform.workspace
+    DevOpsUserName = "cms-devops"
+  }
+  capabilities = ["CAPABILITY_IAM","CAPABILITY_AUTO_EXPAND"]
+}
+
 # The Cognito Stack
 resource "aws_cloudformation_stack" "auth" {
   name          = local.auth-namespace
@@ -99,6 +109,15 @@ output "Workflow_APP_Map" {
     application_id   = data.aws_serverlessapplicationrepository_application.workflow.application_id
     semantic_version = data.aws_serverlessapplicationrepository_application.workflow.semantic_version
   }
+}
+
+output "kms-id" {
+  value = aws_cloudformation_stack.kms.outputs["KMSKeyId"]
+}
+
+output "kms-alias" {
+  value = aws_cloudformation_stack.kms.outputs["KMSAliasName"]
+
 }
 
 output "deployment-prefix" {

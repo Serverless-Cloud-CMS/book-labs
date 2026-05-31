@@ -4,8 +4,13 @@
 
 import { config } from './config';
 import logger from '/opt/nodejs/Logger.js';
+import JiraService from './JiraService';
 import AWSDAO, {S3QueryResult} from "/opt/nodejs/AWSDAO.js";
 import {MediaItem, MediaType} from "/opt/nodejs/IDataAccessObject.js";
+import { SFNClient, StartExecutionCommand, StartExecutionCommandOutput } from '@aws-sdk/client-sfn';
+import { BedrockRuntimeClient, InvokeModelCommand } from '@aws-sdk/client-bedrock-runtime';
+const sfnClient = new SFNClient({});
+import {PostData} from "/opt/nodejs/IPostData.js";
 
 // Type definitions
 export interface CatalogUpdateEvent {
@@ -60,6 +65,13 @@ export class JSONMedia implements MediaItem {
     }
 }
 
+// Interface for JiraService constructor
+interface JiraConfig {
+    jiraUrl: string;
+    jiraUser: string;
+    jiraToken: string;
+    jiraProject: string;
+}
 
 
 export async function processCatalogUpdates(event: CatalogUpdateEvent | string): Promise<{ status: string; catalogId: string; eventResult: any }> {
@@ -293,6 +305,198 @@ export async function processContentRelease(event: ContentReleaseEvent | string)
     }
 }
 
+
+async function summarizeChanges(current: any, previous: any): Promise<string> {
+    const new_content = {
+        content: current.pageBody.content,
+        title: current.pageHeader.title,
+        summary: current.pageBody.summary
+    };
+
+    const previous_content = {
+        content: previous.pageBody.content,
+        title: previous.pageHeader.title,
+        summary: previous.pageBody.summary
+    };
+
+    const data = {new_content, previous_content};
+    const prompt = "Using the JSON provided in the following <data> tags, give a summary of the changes in 4-5 sentences from the new_content that is an update of the previous_content key data. Break it down by Title, Content and Summary changes. The content is provided in JSON format where p keys are paragraph content. If there are no changes, just report no changes to the post and no other details. <data>" + JSON.stringify(data) + "</data>";
+    return await invokeModel(prompt, config.summary_model);
+}
+
+async function invokeModel(prompt: string, modelId: string): Promise<string> {
+    const ai = new BedrockRuntimeClient({region: 'us-east-1'});
+    const payload = {
+        system: [{ text: 'You are a Bot helping Compare Blog Posts to provide updates for content approval workflows.' }],
+        messages: [{ role: 'user', content: [{ text: prompt }] }],
+        inferenceConfig: { max_new_tokens: 1024, temperature: 0.7, top_p: 0.8 }
+    };
+    const command = new InvokeModelCommand({ contentType: 'application/json', body: JSON.stringify(payload), modelId });
+    try {
+        const data = await ai.send(command);
+        const decodedResponseBody = new TextDecoder().decode(data.body);
+        const responseBody = JSON.parse(decodedResponseBody);
+        return responseBody.output.message.content[0].text;
+    } catch (err) {
+        console.error(err);
+        throw err;
+    }
+}
+
+/**
+ * Reject a Process and Log it
+ *
+ * @param event
+ * @returns {Promise<any>}
+ */
+export async function processRejected(event: any): Promise<any> {
+    console.log("Content Was Rejected due to Event Msg: " + event.message);
+    return Object.assign(event, {processRejectedStatus: "Content Rejected due to " + event.message});
+}
+
+/**
+ * Process an Approval Ticket as new or return status
+ *
+ * @param event
+ * @returns {Promise<any>}
+ */
+export async function processTicket(event: any): Promise<any> {
+    // Mock values for JiraService constructor - replace with actual values as needed
+
+
+    const svc = new JiraService(undefined);
+    const dataProxy = new AWSDAO();
+    let eventObj: any;
+    if (typeof event !== 'object'){
+        eventObj = JSON.parse(event);
+    } else {
+        eventObj = event;
+    }
+    try {
+        if (Object.prototype.hasOwnProperty.call(eventObj, 'ticket')) {
+            const ticket = await svc.getTicket(eventObj.ticket['ticketKey']);
+            return Object.assign(eventObj, {
+                "ticket": {
+                    "ticketKey": eventObj.ticket.ticketKey,
+                    "status": ticket.fields.status.name,
+                    "attempts": eventObj.ticket.attempts + 1
+                }
+            });
+        } else if (Object.prototype.hasOwnProperty.call(eventObj, 'transform')) {
+            console.log("Creating Ticket for " + eventObj.transform.post.key);
+            console.log("Editor Key " + eventObj.transform.post.metadata.key);
+
+            const editorMetadataKey = (config.metadata.prefix || '') + eventObj.transform.post.metadata.key;
+            const editorMetadataResult = await dataProxy.get({key:editorMetadataKey, bucket:config.metadata.bucket || ''});
+
+            if (!editorMetadataResult.data.Body) {
+                console.error(`No editor metadata found for key: ${editorMetadataKey}`);
+                return Object.assign(eventObj, {
+                    "error": `No editor metadata found for key: ${editorMetadataKey}`
+                });
+            }
+
+            const editorMetadata = JSON.parse(await editorMetadataResult.data.Body.transformToString());
+            let change_summary = "New Post";
+            console.log("Editor Metadata: " + JSON.stringify(editorMetadata));
+
+            const currentReleaseResult = await dataProxy.get({key:eventObj.transform.post.key, bucket:config.workflow.publish_bucket || ''});
+            if (!currentReleaseResult.data.Body) {
+                console.error(`No current release found for key: ${eventObj.transform.post.key}`);
+                return Object.assign(eventObj, {
+                    "error": `No current release found for key: ${eventObj.transform.post.key}`
+                });
+            }
+
+            const currentRelease = JSON.parse(await currentReleaseResult.data.Body.transformToString()) as PostData;
+            console.log("Current Release: " + JSON.stringify(currentRelease));
+
+            if (Object.prototype.hasOwnProperty.call(editorMetadata, 'previous_release') &&
+                Object.prototype.hasOwnProperty.call(editorMetadata.previous_release, 'key')) {
+                const lastReleaseResult = await dataProxy.get({key:editorMetadata.previous_release.key, bucket:config.workflow.release_bucket || ''});
+
+                if (lastReleaseResult.data.Body) {
+                    const lastRelease = JSON.parse(await lastReleaseResult.data.Body.transformToString()) as PostData;
+                    change_summary = await summarizeChanges(currentRelease, lastRelease);
+                    console.log("Change Summary: " + change_summary);
+                }
+            }
+
+            const ticket = await svc.createTicket(currentRelease, eventObj.transform.post.preview_url, change_summary);
+            return Object.assign(eventObj, {
+                "ticket": {
+                    "ticketKey": ticket.key,
+                    "status": "To Do",
+                    "attempts": 1
+                }
+            });
+        } else {
+            console.error("eventObj missing Ticket and Post data for usage!");
+            return Object.assign(eventObj, {
+                "error": "eventObj missing Ticket and Post data for usage!"
+            });
+        }
+    } catch (e) {
+        throw new Error(`${e instanceof Error ? e.message : e}`);
+    }
+}
+
+export async function processContent(event: any): Promise<any> {
+    try {
+        const rec = event.detail;
+        const stepArn = process.env.STEPFUNCTIONID;
+        if (!stepArn) {
+            console.error("Missing STEPFUNCTIONID environment variable");
+            return {
+                "status": "error",
+                "message": "Missing STEPFUNCTIONID environment variable"
+            };
+        }
+        const stepfuncName = "content-approval-" + (new Date().getTime());
+        // Pass on the Message from the Queue
+        const resp = await startStateMachine(stepArn, stepfuncName, rec);
+        return {"status": "started approval flow at " + resp.startDate + " with exec id " + resp.executionArn};
+    } catch (e) {
+        console.error("Error in Starting Workflow: " + e);
+        throw new Error(`Error in Starting Workflow: ${e instanceof Error ? e.message : e}`);
+    }
+}
+
+export async function processApprovedContent(event: any): Promise<any> {
+    try {
+        const dataProxy = new AWSDAO();
+        const notificationEndpoint = process.env.NOTIFICATION_ENDPOINT;
+        const notificationEventName = process.env.NOTIFICATION_EVENT_NAME;
+
+        if (!notificationEndpoint || !notificationEventName) {
+            console.error("Missing NOTIFICATION_ENDPOINT or NOTIFICATION_EVENT_NAME environment variables");
+            return {
+                "status": "error",
+                "message": "Missing environment variables"
+            };
+        }
+        event.source = notificationEventName;
+        const resp = await dataProxy.postEBMessage(notificationEndpoint, event);
+        return {
+            "status": "Complete",
+            "event": event,
+            "messageId": resp.Entries?.[0]?.EventId || 'unknown'
+        };
+    } catch (e) {
+        console.error("Error in Posting Event - " + e);
+        throw new Error(`Post Message Failed: ${e instanceof Error ? e.message : e}`);
+    }
+}
+
+async function startStateMachine(arn: string, name: string, eventMessage: any): Promise<StartExecutionCommandOutput> {
+    const input = {
+        stateMachineArn: arn,
+        input: JSON.stringify(eventMessage),
+        name: name
+    };
+    const command = new StartExecutionCommand(input);
+    return await sfnClient.send(command);
+}
 
 async function checkAndReturnKey(bucket: string, key: string, dao: AWSDAO): Promise<S3QueryResult|undefined> {
 

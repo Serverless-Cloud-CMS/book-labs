@@ -13,6 +13,16 @@ Resources:
               - 'serverlessrepo:*'
             Effect: Allow
             Resource: !Sub "arn:aws:serverlessrepo:*:${AWS::AccountId}:applications/cmslab*"
+          - Action:
+              - 'ssm:*'
+            Effect: Allow
+            Resource:
+              - !Sub "arn:aws:ssm:*:${AWS::AccountId}:*"
+          - Action:
+              - "kms:*"
+            Effect: Allow
+            Resource: "*"
+
 
   DevOpsEditorPolicy:
     Type: AWS::IAM::ManagedPolicy
@@ -155,6 +165,7 @@ Resources:
             Effect: Allow
             Resource:
               - !Sub "arn:aws:codestar-notifications:*:${AWS::AccountId}:notificationrule/*"
+
 
   DevOpsUser:
     Type: AWS::IAM::User

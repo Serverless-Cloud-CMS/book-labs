@@ -1,0 +1,17 @@
+{
+  "Parameters" : {
+  },
+  "Tags" : {
+    "Environment" : "DevCI"
+  },
+  "StackPolicy" : {
+    "Statement" : [
+      {
+        "Effect" : "Allow",
+        "NotAction" : "Update:Delete",
+        "Principal": "*",
+        "Resource" : "*"
+      }
+    ]
+  }
+}

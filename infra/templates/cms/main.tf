@@ -21,6 +21,7 @@ data "aws_serverlessapplicationrepository_application" "transform" {
 
 data "aws_serverlessapplicationrepository_application" "workflow" {
   application_id = "arn:aws:serverlessrepo:${var.region}:${data.aws_caller_identity.current.account_id}:applications/cmslab-workflow-app"
+  semantic_version = "5.1.0"
 }
 
 

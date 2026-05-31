@@ -1,3 +1,30 @@
+variable "kms_id" {
+    description = "KMS Key ID for encrypting Jira credentials"
+    type        = string
+}
+
+data "aws_ssm_parameter" "jira-domain" {
+  name = "${terraform.workspace}.website.jira-domain"
+}
+
+data "aws_ssm_parameter" "jira-token" {
+  name = "${terraform.workspace}.website.jira-token"
+}
+
+data "aws_ssm_parameter" "jira-projectid" {
+  name = "${terraform.workspace}.website.jira-projectid"
+}
+
+data "aws_ssm_parameter" "jira-issueid" {
+  name = "${terraform.workspace}.website.jira-issueid"
+}
+
+data "aws_ssm_parameter" "jira-username" {
+  name = "${terraform.workspace}.website.jira-username"
+}
+
+
+
 resource "random_id" "server" {
   keepers = {
     # Generate a new id each time we switch to a new AMI id
@@ -18,8 +45,10 @@ resource "aws_cloudformation_stack" "test-resources" {
   name = "${local.stack-name}"
   template_body = file("${path.module}/test-template.yaml")
   iam_role_arn = data.aws_cloudformation_export.cfn_role.value
+
   parameters = {
     TestPrefix = "${local.stack-name}"
+    KMSKeyID      = var.kms_id
   }
   capabilities = ["CAPABILITY_NAMED_IAM"]
 
@@ -42,13 +71,31 @@ resource "local_file" "test-env" {
     "INDEX_NOTIFICATION_SOURCE": "testing",
     "INDEX_NOTIFICATION_BUS": "${aws_cloudformation_stack.test-resources.outputs["TestBridge"]}"
   },
+ "CMSContentAvailableFunction": {
+    "STEPFUNCTIONID": ""
+  },
+  "ticket": {
+    "JIRA_USER": "${data.aws_ssm_parameter.jira-username.value}",
+    "JIRA_DOMAIN": "${data.aws_ssm_parameter.jira-domain.value}",
+    "JIRA_TOKEN": "${data.aws_ssm_parameter.jira-token.value}",
+    "JIRA_PROJECTID": "${data.aws_ssm_parameter.jira-projectid.value}",
+    "JIRA_ISSUEID": "${data.aws_ssm_parameter.jira-issueid.value}",
+    "WORKFLOW_PUBLISH_BUCKET": "${aws_cloudformation_stack.test-resources.outputs["TestBucket"]}",
+    "PREVIEW_PUBLISH_BUCKET": "${aws_cloudformation_stack.test-resources.outputs["TestBucket"]}",
+    "RELEASE_PUBLISH_BUCKET": "${aws_cloudformation_stack.test-resources.outputs["TestBucket"]}",
+    "WORKFLOW_PUBLISH_BUCKET_PREFIX": "metadata/"
+  },
+  "approved": {
+    "NOTIFICATION_ENDPOINT": "${aws_cloudformation_stack.test-resources.outputs["TestBridge"]}",
+    "NOTIFICATION_EVENT_NAME": "approved"
+  },
   "release": {
     "WORKFLOW_PUBLISH_BUCKET": "${aws_cloudformation_stack.test-resources.outputs["TestBucket"]}",
     "PREVIEW_PUBLISH_BUCKET": "${aws_cloudformation_stack.test-resources.outputs["TestBucket"]}",
     "RELEASE_PUBLISH_BUCKET": "${aws_cloudformation_stack.test-resources.outputs["TestBucket"]}",
     "WORKFLOW_PUBLISH_BUCKET_PREFIX": "metadata/"
   },
-  "content": {
+  "publishcontent": {
     "WORKFLOW_PUBLISH_BUCKET": "${aws_cloudformation_stack.test-resources.outputs["TestBucket"]}",
     "PREVIEW_PUBLISH_BUCKET": "${aws_cloudformation_stack.test-resources.outputs["TestBucket"]}",
     "RELEASE_PUBLISH_BUCKET": "${aws_cloudformation_stack.test-resources.outputs["TestBucket"]}",

@@ -3,7 +3,7 @@ Transform: AWS::Serverless-2016-10-31
 
 Metadata:
   AWS::ServerlessRepo::Application:
-    Name: cmslab-workflow-app
+    Name: cmslab-workflow-jira-app
     Description: Sample SAM Template for CMS-Workflow
     Author: "Josh Remy"
     SpdxLicenseId: Apache-2.0
@@ -11,7 +11,7 @@ Metadata:
     ReadmeUrl: README.md
     Labels: ['tests']
     HomePageUrl: "https://github.com/joshua-remy/cms-tutorials/services/workflow-app"
-    SemanticVersion: 7.1.2
+    SemanticVersion: 8.1.3
     SourceCodeUrl: "https://github.com/joshua-remy/cms-tutorials/services/workflow-app"
 
 Parameters:
@@ -31,13 +31,41 @@ Parameters:
     Type: String
   ReleasePublishBucket:
     Type: String
+  KMSKeyId:
+    Description: "KMS Key ID for Token"
+    Type: "String"
+  JIRAUser:
+    Description: "Jira User for Ticket Creation and Read"
+    Type: "String"
+  JIRADomain:
+    Description: "https://mydomain.atlassian.net"
+    Type: "String"
+  JIRAToken:
+    Description: "Token encrypted with KMS Key"
+    Type: "String"
+  JIRAIssueId:
+    Description: "Jira Issue Id"
+    Type: "String"
+  JIRAProjectId:
+    Description: "Jira Project Id"
+    Type: "String"
   DeploymentPrefix:
     Type: String
+  ContentReadyEventSource:
+    Type: String
+  ApprovedEventSource:
+    Type: String
+  ApprovedResolutionStatus:
+    Type: String
+    Default: "Done"
   TransformBucket:
     Type: String
+    Description: "S3 Bucket for Transformations"
+
 
 Description: >
-  Workflow Example for CMS Orchestration
+  Workflow Example using JIRA and Step Functions to Publish New Content
+
 
 Globals:
   Function:
@@ -50,7 +78,8 @@ Resources:
       LogGroupName: !Sub "/aws/lambda/${DeploymentPrefix}"
       RetentionInDays: 7
 
-  content:
+
+  publishcontent:
     Type: AWS::Serverless::Function
     Properties:
       CodeUri: .
@@ -73,6 +102,7 @@ Resources:
           PREVIEW_PUBLISH_BUCKET: !Ref PreviewPublishBucket
           RELEASE_PUBLISH_BUCKET: !Ref ReleasePublishBucket
           WORKFLOW_PUBLISH_BUCKET_PREFIX: !Ref MetaDataPrefix
+          WORKFLOW_EVENT_BUS: !Ref EventBusName
       LoggingConfig:
         LogGroup: !Ref logging
       Layers:
@@ -100,7 +130,7 @@ Resources:
         External:
           - '/opt/nodejs/*'
         Banner:
-          - js=import { createRequire } from 'module';
+          - js=import { createRequire } from 'module'; 
             const require = createRequire(import.meta.url);
 
   release:
@@ -145,7 +175,197 @@ Resources:
       BuildProperties:
         Format: esm
         Minify: true
-        Target: es2022
+        Target: es6
+        OutExtension:
+          - .js=.mjs
+        Sourcemap: false
+        EntryPoints:
+          - src/index.ts
+        External:
+          - '/opt/nodejs/*' # Exclude layer code
+        Banner:
+          - js=import { createRequire } from 'module';
+            const require = createRequire(import.meta.url);
+
+  content:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: src/index.processContent
+      Timeout: 8
+      Runtime: nodejs20.x
+      Policies:
+        - AWSLambdaExecute # Managed Policy
+        - Version: '2012-10-17' # Policy Document
+          Statement:
+            - Effect: Allow
+              Action:
+                - "states:*"
+              Resource: !Ref ApprovalStateMachine
+      Environment:
+        Variables:
+          STEPFUNCTIONID: !Ref ApprovalStateMachine
+      LoggingConfig:
+        LogGroup: !Ref logging
+      Events:
+        eb:
+          Type: EventBridgeRule
+          Properties:
+            EventBusName: !Ref EventBusName
+            Pattern:
+              source:
+                - !Ref ContentReadyEventSource
+      Layers:
+        - !Ref DataLayer
+    Metadata: # Manage esbuild properties
+      BuildMethod: esbuild
+      BuildProperties:
+        Format: esm
+        Minify: true
+        Target: es6
+        OutExtension:
+          - .js=.mjs
+        Sourcemap: false
+        EntryPoints:
+          - src/index.ts
+        External:
+          - '/opt/nodejs/*' # Exclude layer code
+        Banner:
+          - js=import { createRequire } from 'module';
+            const require = createRequire(import.meta.url);
+
+
+  ticket:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: src/index.processTicket
+      Timeout: 8
+      Runtime: nodejs20.x
+      Policies:
+        - KMSDecryptPolicy:
+            KeyId: !Ref KMSKeyId
+        - AWSLambdaExecute # Managed Policy
+        - Version: '2012-10-17' # Policy Document
+          Statement:
+            - Effect: Allow
+              Action:
+                - 'bedrock:invokeModel'
+              Resource:
+                - 'arn:aws:bedrock:us-east-1::foundation-model/amazon.nova-micro-v1:0'
+        - Version: '2012-10-17' # Policy Document
+          Statement:
+            - Effect: Allow
+              Action:
+                - "s3:*"
+              Resource:
+                - !Sub "arn:aws:s3:::${PreviewPublishBucket}/*"
+                - !Sub "arn:aws:s3:::${ReleasePublishBucket}/*"
+                - !Sub "arn:aws:s3:::${PreviewPublishBucket}*"
+                - !Sub "arn:aws:s3:::${ReleasePublishBucket}*"
+                - !Sub "arn:aws:s3:::${WorkflowBucket}/*"
+                - !Sub "arn:aws:s3:::${WorkflowBucket}*"
+            - Effect: "Allow"
+              Action:
+                - "s3:GetObject"
+                - "s3:ListBucket"
+              Resource:
+                - !Sub "arn:aws:s3:::${TransformBucket}/*"
+                - !Sub "arn:aws:s3:::${TransformBucket}*"
+      Environment:
+        Variables:
+          JIRA_USER: !Ref JIRAUser
+          JIRA_DOMAIN: !Ref JIRADomain
+          JIRA_TOKEN: !Ref JIRAToken
+          JIRA_PROJECTID: !Ref JIRAProjectId
+          JIRA_ISSUEID: !Ref JIRAIssueId
+          RELEASE_PUBLISH_BUCKET: !Ref ReleasePublishBucket
+          PREVIEW_PUBLISH_BUCKET: !Ref PreviewPublishBucket
+          WORKFLOW_PUBLISH_BUCKET: !Ref WorkflowBucket
+          WORKFLOW_PUBLISH_BUCKET_PREFIX: !Ref MetaDataPrefix
+          TRANSFORM_PUBLISH_BUCKET: !Ref TransformBucket
+      Layers:
+        - !Ref DataLayer
+    Metadata: # Manage esbuild properties
+      BuildMethod: esbuild
+      BuildProperties:
+        Format: esm
+        Minify: true
+        Target: es6
+        OutExtension:
+          - .js=.mjs
+        Sourcemap: false
+        EntryPoints:
+          - src/index.ts
+        External:
+          - '/opt/nodejs/*' # Exclude layer code
+        Banner:
+          - js=import { createRequire } from 'module';
+            const require = createRequire(import.meta.url);
+
+      LoggingConfig:
+        LogGroup: !Ref logging
+
+  approved:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: src/index.processApprovedContent
+      Timeout: 8
+      Runtime: nodejs20.x
+      Policies:
+        - AWSLambdaExecute # Managed Policy
+        - EventBridgePutEventsPolicy:
+            EventBusName: !Ref EventBusName
+        - Version: '2012-10-17' # Policy Document
+          Statement:
+            - Effect: Allow
+              Action:
+                - sns:*
+              Resource: "*"
+      Environment:
+        Variables:
+          NOTIFICATION_ENDPOINT: !Sub "arn:${AWS::Partition}:events:${AWS::Region}:${AWS::AccountId}:event-bus/${EventBusName}"
+          NOTIFICATION_EVENT_NAME: !Ref ApprovedEventSource
+      Layers:
+        - !Ref DataLayer
+      LoggingConfig:
+        LogGroup: !Ref logging
+    Metadata: # Manage esbuild properties
+      BuildMethod: esbuild
+      BuildProperties:
+        Format: esm
+        Minify: true
+        Target: es6
+        OutExtension:
+          - .js=.mjs
+        Sourcemap: false
+        EntryPoints:
+          - src/index.ts
+        External:
+          - '/opt/nodejs/*' # Exclude layer code
+        Banner:
+          - js=import { createRequire } from 'module';
+            const require = createRequire(import.meta.url);
+
+  rejected:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: src/index.processRejected
+      Runtime: nodejs20.x
+      Policies:
+        - AWSLambdaExecute
+      LoggingConfig:
+        LogGroup: !Ref logging
+      Layers:
+        - !Ref DataLayer
+    Metadata: # Manage esbuild properties
+      BuildMethod: esbuild
+      BuildProperties:
+        Format: esm
+        Minify: true
+        Target: es6
         OutExtension:
           - .js=.mjs
         Sourcemap: false
@@ -156,6 +376,7 @@ Resources:
         Banner:
           - js=import { createRequire } from 'module';
             const require = createRequire(import.meta.url);
+
 
   catalogUpdates:
     Type: AWS::Serverless::Function
@@ -223,6 +444,87 @@ Resources:
         Banner:
           - js=import { createRequire } from 'module';
             const require = createRequire(import.meta.url);
+
+  StatesExecutionRole:
+    Type: "AWS::IAM::Role"
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: "Allow"
+            Principal:
+              Service:
+                - !Sub states.${AWS::Region}.amazonaws.com
+            Action: "sts:AssumeRole"
+      Path: "/"
+      Policies:
+        - PolicyName: StatesExecutionPolicy
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - "lambda:InvokeFunction"
+                Resource: "*"
+
+
+  ApprovalStateMachine:
+    Type: "AWS::StepFunctions::StateMachine"
+    Properties:
+      StateMachineName: !Sub ${DeploymentPrefix}-workflow
+      DefinitionString:
+        !Sub
+        - |-
+          {
+            "Comment": "Workflow Approval App",
+            "StartAt": "TicketStep",
+            "States": {
+              "TicketStep": {
+                "Type": "Task",
+                "Resource": "${ticketLambdaArn}",
+                "InputPath": "$",
+                "OutputPath": "$",
+                "Next": "ChoiceState"
+              },
+              "ChoiceState": {
+                "Type": "Choice",
+                "Choices": [
+                {
+                  "Variable": "$.ticket.status",
+                  "StringEquals": "${approvedResolutionStatus}",
+                  "Next": "PublishStep"
+                },
+                {
+                  "Variable": "$.ticket.attempts",
+                  "NumericGreaterThanEquals": 5,
+                  "Next": "RejectStep"
+                }
+                ],
+                "Default": "WaitStep"
+              },
+              "WaitStep": {
+                "Type": "Wait",
+                "Seconds": 120,
+                "Next": "TicketStep"
+              },
+              "RejectStep": {
+                "Type": "Task",
+                "Resource": "${rejectLambdaArn}",
+                "End": true
+              },
+              "PublishStep": {
+                "Type": "Task",
+                "Resource": "${publishLambdaArn}",
+                "End": true
+              }
+            }
+          }
+        - {ticketLambdaArn: !GetAtt [ ticket, Arn ],
+           publishLambdaArn: !GetAtt [ approved, Arn ],
+           rejectLambdaArn: !GetAtt [ rejected, Arn ],
+           approvedResolutionStatus: !Ref ApprovedResolutionStatus
+          }
+      RoleArn: !GetAtt [ StatesExecutionRole, Arn ]
 
   WorkflowDataBucket:
     Type: AWS::S3::Bucket

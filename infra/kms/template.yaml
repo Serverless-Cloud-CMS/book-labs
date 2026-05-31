@@ -1,0 +1,103 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+
+Description: >
+  cms-shared-stack
+  Sample App Shared Resources.  run before other stacks
+
+Parameters:
+  Environment:
+    Type: "String"
+    Default: "dev"
+  DevOpsUserName:
+    Type: String
+
+Resources:
+  CMSKMSLambdaKey:
+    Type: AWS::KMS::Key
+    Properties:
+      Description: "CMS Ticket Key Example"
+      Enabled: true
+      EnableKeyRotation: false
+      PendingWindowInDays: 7
+      KeyPolicy:
+        Version: "2012-10-17"
+        Id: "CMS-Key-Policy"
+        Statement:
+          -
+            Sid: "Allow administration of the key"
+            Effect: "Allow"
+            Principal:
+              AWS:
+                - !Sub 'arn:aws:iam::${AWS::AccountId}:root'
+                - !Sub 'arn:aws:iam::${AWS::AccountId}:user/${DevOpsUserName}'
+            Action:
+              - "kms:*"
+            Resource: "*"
+          -
+            Sid: "Allow lower admin of the key"
+            Effect: "Allow"
+            Principal:
+              AWS:
+                - !Sub 'arn:aws:iam::${AWS::AccountId}:user/${DevOpsUserName}'
+            Action:
+              - "kms:Create*"
+              - "kms:Describe*"
+              - "kms:Enable*"
+              - "kms:List*"
+              - "kms:Put*"
+              - "kms:Update*"
+              - "kms:Revoke*"
+              - "kms:Disable*"
+              - "kms:Get*"
+              - "kms:Delete*"
+              - "kms:TagResource"
+              - "kms:UntagResource"
+              - "kms:ScheduleKeyDeletion"
+              - "kms:CancelKeyDeletion"
+            Resource: "*"
+          -
+            Sid: "Allow use of the key"
+            Effect: "Allow"
+            Principal:
+              AWS:
+                - !Sub 'arn:aws:iam::${AWS::AccountId}:user/${DevOpsUserName}'
+            Action:
+              - "kms:Encrypt"
+              - "kms:Decrypt"
+              - "kms:ReEncrypt*"
+              - "kms:GenerateDataKey*"
+              - "kms:DescribeKey"
+            Resource: "*"
+          -
+            Sid: "Allow Grants of the key"
+            Effect: "Allow"
+            Principal:
+              AWS:
+                - !Sub 'arn:aws:iam::${AWS::AccountId}:user/${DevOpsUserName}'
+            Action:
+              - "kms:CreateGrant"
+              - "kms:ListGrants"
+              - "kms:RevokeGrant"
+            Resource: "*"
+            Condition:
+              Bool:
+                "kms:GrantIsForAWSResource": "true"
+
+  KeyAlias:
+    Type: AWS::KMS::Alias
+    Properties:
+      AliasName: !Sub "alias/cms-key-${Environment}"
+      TargetKeyId: !Ref CMSKMSLambdaKey
+
+
+Outputs:
+  KMSAliasName:
+    Description: "KMS Key role for Lambdas"
+    Value: !Ref KeyAlias
+    Export:
+      Name: !Sub ${AWS::StackName}-KMSAlias
+
+  KMSKeyId:
+    Description: "KMS Key role for Lambdas"
+    Value: !Ref CMSKMSLambdaKey

@@ -3,6 +3,8 @@ AWSTemplateFormatVersion: '2010-09-09'
 Parameters:
   TestPrefix:
     Type: "String"
+  KMSKeyID:
+    Type: "String"
 
 Description: >
   SAM test stack
@@ -93,6 +95,19 @@ Resources:
                 Resource:
                   - !Sub "arn:aws:s3:::${TestContentBucket}/*"
                   - !Sub "arn:aws:s3:::${TestContentBucket}"
+              - Action:
+                  - "kms:decrypt"
+                  - "kms:describeKey"
+                Effect: Allow
+                Resource: !Sub "arn:aws:kms:*:${AWS::AccountId}:key/${KMSKeyID}"
+              - Action:
+                  - "events:*"
+                Effect: Allow
+                Resource: !GetAtt EB.Arn
+              - Action:
+                  - 'bedrock:invokeModel'
+                Effect: Allow
+                Resource: 'arn:aws:bedrock:us-east-1::foundation-model/amazon.nova-micro-v1:0'
 
   TestContentBucket:
     Type: AWS::S3::Bucket
