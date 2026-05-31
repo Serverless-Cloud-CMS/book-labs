@@ -1,4 +1,4 @@
-FROM node:20-bookworm
+FROM node:22-bookworm
 
 # Set environment variables
 ENV VIRTUAL_ENV=/opt/venv
