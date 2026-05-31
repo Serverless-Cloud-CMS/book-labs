@@ -13,9 +13,9 @@
   },
   "private": true,
   "dependencies": {
-    "@aws-sdk/client-cognito-identity": "^3.864.0",
-    "@aws-sdk/client-eventbridge": "^3.864.0",
-    "@aws-sdk/client-s3": "^3.864.0",
+    "@aws-sdk/client-cognito-identity": "3.1039.0",
+    "@aws-sdk/client-eventbridge": "3.1039.0",
+    "@aws-sdk/client-s3": "3.1039.0",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.0",
     "@fontsource/roboto": "^5.1.1",

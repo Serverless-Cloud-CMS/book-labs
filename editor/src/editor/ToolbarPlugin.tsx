@@ -1366,7 +1366,7 @@ const ToolbarPlugin: React.FC<ToolbarPluginProps> = ({ onOpenImageModal, setEdit
         <Tooltip title={lastSavedPost?.published ? (lastSavedPost?.catalog_id ? "Release Post" : "Select a catalog first") : "Publish post first to enable releasing"}>
           <span>
             <IconButton 
-              onClick={() => handleReleasePost}
+              onClick={() => handleReleasePost()}
               size="small" 
               disabled={!lastSavedPost?.published || !lastSavedPost?.catalog_id || document.querySelector('.MuiTypography-caption[color="info.main"]') !== null}
               color={lastSavedPost?.released ? "success" : "primary"}

@@ -71,7 +71,6 @@ export interface ICMSCrudService {
     copyObject(sourceBucket: string, sourceKey: string, destinationBucket: string, destinationKey: string): Promise<void>;    // New methods for Version 3
     getMetaData(postId: string): Promise<MetaData>;
     sendEvent(eventDetail: ReleaseEventDetail, endpoint: EndPoint): Promise<void>;
-    sendEvent(eventDetail: ReleaseEventDetail, endpoint: EndPoint): Promise<void>;
     pollForMetaData(postId: string, maxRetries?: number, retryDelay?: number): Promise<MetaData>;
     versions(item: string, bucket: string): Promise<{ item: string; data: any }>;
     getSiteMenu(endpoint:EndPoint):Promise<SiteMenu>;
