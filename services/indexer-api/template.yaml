@@ -75,11 +75,11 @@ Resources:
       Description: "Code for CMS Processes and Data Moves"
       ContentUri: ../shared/dist
       CompatibleRuntimes:
-        - nodejs20.x
+        - nodejs22.x
       LicenseInfo: 'Available under the MIT-0 license.'
       RetentionPolicy: Retain
     Metadata:
-      BuildMethod: nodejs20.x
+      BuildMethod: nodejs22.x
 
   indexer:
     Type: AWS::Serverless::Function
@@ -87,7 +87,7 @@ Resources:
       CodeUri: .
       FunctionName: !Sub "${DeploymentPrefix}-s3indexer"
       Handler: src/index.contentS3Index
-      Runtime: nodejs20.x
+      Runtime: nodejs22.x
       Layers:
         - !Ref DataLayer
       Policies:
@@ -165,7 +165,7 @@ Resources:
       CodeUri: .
       FunctionName: !Sub "${DeploymentPrefix}-catalogindexer"
       Handler: src/index.catalogUpdate
-      Runtime: nodejs20.x
+      Runtime: nodejs22.x
       Layers:
         - !Ref DataLayer
       Policies:
