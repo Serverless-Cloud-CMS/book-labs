@@ -20,3 +20,7 @@ output "deployment-prefix" {
 output "editor-prefix" {
   value = "${module.editor-local-ci.editor-prefix}-staticsite"
 }
+
+output "test-role-arn" {
+  value = module.services-shared-testing.test-role
+}

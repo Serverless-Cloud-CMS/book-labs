@@ -10,12 +10,22 @@ Metadata:
     LicenseUrl: LICENSE
     ReadmeUrl: README.md
     Labels: ['cms']
-    HomePageUrl: "https://github.com/joshua-remy/cms-tutorials/services/transform-app"
-    SemanticVersion: 0.0.1
-    SourceCodeUrl: "https://github.com/joshua-remy/cms-tutorials/services/transform-app"
+    HomePageUrl: "https://github.com/Serverless-Cloud-CMS/book-labs/tree/lab9/services/transform-app"
+    SemanticVersion: 6.2.4
+    SourceCodeUrl: "https://github.com/Serverless-Cloud-CMS/book-labs/tree/lab9/services/transform-app"
 
 Parameters:
   DeploymentPrefix:
+    Type: String
+  ContentForTransformBucket:
+    Type: String
+  PublishedTransformedContentBucket:
+    Type: String
+  SiteCloudFront:
+    Type: String
+  EventBusName:
+    Type: String
+  ContentReadyEventSource:
     Type: String
 
 Description: >
@@ -23,20 +33,89 @@ Description: >
 
 Globals:
   Function:
-    Timeout: 5
+    Timeout: 60
 
 Resources:
+  logging:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${DeploymentPrefix}"
+      RetentionInDays: 7
+
+
+  ContentTransformBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: "Retain"
+    Properties:
+      BucketName: !Ref ContentForTransformBucket
+      AccessControl: "Private"
+      VersioningConfiguration:
+        Status: Enabled
+      CorsConfiguration:
+        CorsRules:
+          - AllowedHeaders: [ '*' ]
+            AllowedMethods: [ GET,PUT,POST ]
+            AllowedOrigins: [ '*' ]
+            MaxAge: '3600'
+
   CMSContentTransformFunction:
     Type: AWS::Serverless::Function
     Properties:
       CodeUri: .
       FunctionName: !Sub "${DeploymentPrefix}-transform-app"
       Handler: index.contentTransform
-      Runtime: nodejs22.x
+      Runtime: nodejs20.x
       Layers:
         - !Ref DataLayer
       Policies:
         - AWSLambdaExecute # Managed Policy
+        - EventBridgePutEventsPolicy:
+            EventBusName: !Ref EventBusName
+        - Version: '2012-10-17' # Policy Document
+          Statement:
+            - Effect: Allow
+              Action:
+                - s3:*
+              Resource:
+                - !Sub "arn:aws:s3:::${PublishedTransformedContentBucket}/*"
+                - !Sub "arn:aws:s3:::${PublishedTransformedContentBucket}*"
+        - Version: '2012-10-17' # Policy Document
+          Statement:
+            - Effect: Allow
+              Action:
+                - s3:*
+              Resource:
+                - !Sub "arn:aws:s3:::${ContentForTransformBucket}/*"
+                - !Sub "arn:aws:s3:::${ContentForTransformBucket}*"
+            - Effect: Allow
+              Action:
+                - 'bedrock:invokeModel'
+              Resource:
+                - 'arn:aws:bedrock:us-east-1::foundation-model/amazon.nova-micro-v1:0'
+                - 'arn:aws:bedrock:us-east-1::foundation-model/amazon.titan-image-generator-v2:0'
+      Environment:
+        Variables:
+          PUBLISH_BUCKET: !Ref PublishedTransformedContentBucket
+          STAGE_BUCKET: !Ref ContentForTransformBucket
+          STAGE_CLOUDFRONT_URL: !Ref SiteCloudFront
+          LIBRARY_LOCATION: "/opt/nodejs"
+          NOTIFICATION_EVENT_SOURCE: !Ref ContentReadyEventSource
+          NOTIFICATION_ENDPOINT: !Sub "arn:${AWS::Partition}:events:${AWS::Region}:${AWS::AccountId}:event-bus/${EventBusName}"
+      LoggingConfig:
+        LogGroup: !Ref logging
+      Events:
+        S3Trigger:
+          Type: S3
+          Properties:
+            Bucket: !Ref ContentTransformBucket
+            Events: s3:ObjectCreated:*
+            Filter:
+              S3Key:
+                Rules:
+                  - Name: suffix
+                    Value: .json
+                  - Name: prefix
+                    Value: stage/
     Metadata: # Manage esbuild properties
       BuildMethod: esbuild
       BuildProperties:
@@ -58,8 +137,8 @@ Resources:
       Description: "Code for CMS Processes and Data Moves"
       ContentUri: ../shared/dist
       CompatibleRuntimes:
-        - nodejs22.x
+        - nodejs20.x
       LicenseInfo: 'Available under the MIT-0 license.'
       RetentionPolicy: Retain
     Metadata:
-      BuildMethod: nodejs22.x
+      BuildMethod: nodejs20.x

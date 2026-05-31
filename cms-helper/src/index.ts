@@ -8,6 +8,7 @@ import PostFactory from "./PostFactory";
 import CMSPublisher from "./CMSPublisher";
 import {GenericEventObject} from "./EventBuilder";
 import {ICMSDelegate} from "./ICMSDelegate";
+import logger from "./Logger";
 
 export  {
     AWSDAO,
@@ -25,6 +26,7 @@ export  {
     ICMSDelegate,
     GenericEventObject,
     PostMedia,
-    Media
+    Media,
+    logger
 };
 

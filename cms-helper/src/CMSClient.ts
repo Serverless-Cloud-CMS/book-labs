@@ -1,4 +1,5 @@
 import axios from "axios";
+import logger from './Logger.js';
 
 export default class CMSClient {
     private apiUrl: string;
@@ -52,7 +53,7 @@ export default class CMSClient {
                         resolve(result);
                     },
                     (error) => {
-                        console.log("Error" + error);
+                        logger.debug("Error" + error);
                         reject(error);
                     }
                 );

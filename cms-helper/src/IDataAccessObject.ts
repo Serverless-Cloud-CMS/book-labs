@@ -31,14 +31,14 @@ export enum MediaType {
 }
 
 // Main AWSDAO Interface
-export interface IDataAccessObject {
+export interface IDataAccessObject<T,S,K> {
 
   //Data Operations
-  get(item: string, bucket: string): Promise<{ item: string; data: any }>;
-  list(bucket: string, prefix: string, allowedExtensionsList: string[]): Promise<string[]>;
-  save(media: MediaItem, bucket: string): Promise<any>;
+  get(query: T): Promise<any>;
+  list(query: T): Promise<any>;
+  save(target: S): Promise<any>;
   copy(src_item: string, target_item: string, src_bucket: string, target_bucket: string): Promise<any>;
-  delete(item: string, bucket: string): Promise<any>;
+  delete(query: T): Promise<any>;
   describe(item: string, bucket: string): Promise<{ item: string; data: any }>;
   versions(item: string, versionStart: string, bucket: string): Promise<{ item: string; data: any }>;
   

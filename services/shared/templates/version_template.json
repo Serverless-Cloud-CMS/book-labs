@@ -1,0 +1,17 @@
+{
+  "Versions": [
+    {
+      "ETag": "6805f2cfc46c0f04559748bb039d69ae",
+      "IsLatest": false,
+      "Key": "HappyFace.jpg",
+      "LastModified": "1970-01-01T00:00:00.000Z",
+      "Owner": {
+        "DisplayName": "owner-display-name",
+        "ID": "examplee7a2f25102679df27bb0ae12b3f85be6f290b936c4393484be31bebcc"
+      },
+      "Size": "3191",
+      "StorageClass": "STANDARD",
+      "VersionId": "012345677889"
+    }
+  ]
+}

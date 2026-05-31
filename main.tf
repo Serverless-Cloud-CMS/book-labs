@@ -37,7 +37,13 @@ module "editor-local-ci" {
 module "services-ci" {
   source = "./services/ci"
   repository = var.repository
-  branch = "lab8"
+  depends_on = [module.shared-infra]
+  branch = "lab9"
+}
+
+// Added in Lab 9 for Lambda Local Testing Setup
+module "services-shared-testing" {
+  source = "./services/shared/sam-tests"
   depends_on = [module.shared-infra]
 }
 

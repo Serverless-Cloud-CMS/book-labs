@@ -29,6 +29,7 @@ terraform*
 .local
 .env.local
 .env*
+local.*
 
 build/
 build/*
@@ -102,6 +103,8 @@ typings/
 
 # dotenv environment variables file
 .env
+.venv/
+venv/
 
 
 ### OSX ###

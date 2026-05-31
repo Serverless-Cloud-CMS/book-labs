@@ -1,0 +1,46 @@
+{
+    "Item": {
+      "Id": {
+        "S": "ready-to-publish/blog_post.json012345677889"
+      },
+      "Key": {
+        "S": "ready-to-publish/blog_post"
+      },
+      "Title": {
+        "S": "ECS Bin packing Strategies Released"
+      },
+      "Postdate": {
+        "S": "1528806180000"
+      },
+      "PostTemplate": {
+        "S": "basic"
+      },
+      "PostType": {
+        "S": "news"
+      },
+      "Source": {
+        "S": "blog_post.012345677889.json"
+      },
+      "Content": {
+        "S": "Paragraph Tag"
+      },
+      "TeaserMedia": {
+        "L": [
+          {
+            "M": {
+              "Source": {"S": "data/images/flower.0123456789abcdef0123456789abcdef.png"},
+              "Name": {"S": "Image0"},
+              "Type": {"S": "image"},
+              "Tags": {"L": [{"S": "dark"}]}
+            }
+          }
+        ]
+      },
+      "Categories": {
+        "SS": [
+          "aws"
+        ]
+      }
+    }
+
+}

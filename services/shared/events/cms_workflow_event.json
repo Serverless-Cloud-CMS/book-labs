@@ -1,0 +1,12 @@
+{
+  "detail": {
+    "post_id": "published/transformed/basic.66666666666.json",
+    "post_srcVersion": "66666666666",
+    "post_src": "published/transformed/basic.66666666666.json",
+    "post_uri": "data/catalog/content/basic.66666666666.json",
+    "post_state": "preview",
+    "source": "preview"
+  },
+  "detail-type": ["workflow-post-published"],
+  "source": ["custom.myATMapp"]
+}

@@ -1,0 +1,44 @@
+{
+  "catalog": {
+    "e39f6766-a5c5-4b03-8981-85b8d02553cf": {
+      "mediaTypes": [
+        "images"
+      ],
+      "defaultContentPrefix": "/data/catalog/content",
+      "id": "e39f6766-a5c5-4b03-8981-85b8d02553cf",
+      "src": "/data/catalog/content/content/basic.66666666666.json",
+      "title": "A Blog Post",
+      "postdate": "2019-02-14T01:23:27.179Z",
+      "categories": [
+        "aws"
+      ],
+      "author": "Test",
+      "template": "basic",
+      "srcVersion": "66666666666",
+      "teaserMedia": [],
+      "content": [
+        {
+          "p": [
+            {
+              "text": "12222232312312312 A test of some emergency system."
+            }
+          ]
+        },
+        {
+          "p": [
+            {
+              "text": "A test of some emergency system."
+            }
+          ]
+        },
+        {
+          "p": [
+            {
+              "text": "A test of some emergency system. Another one"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

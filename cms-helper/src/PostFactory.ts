@@ -2,7 +2,7 @@
 import {PostData, PostSubmitData,PostMedia} from "./IPostData";
 import ContentTree from './ContentTrie.js';
 import {IPostFactory} from "./IPostFactory";
-
+import logger from './Logger.js';
 
 
 interface MediaConfigMap {
@@ -96,13 +96,13 @@ class PostFactory implements IPostFactory{
     
     // Page Header
     this.addPostHeader(data.id);
-    console.log("Post Hdr: ", this.post.pageHeader);
+    logger.debug("Post Hdr: ", this.post.pageHeader);
     
     this.addPostBody();
-    console.log("Post Body: ", this.post.pageBody);
+    logger.debug("Post Body: ", this.post.pageBody);
     
     this.addPostMedia();
-    console.log("Post Media: ", this.post);
+    logger.debug("Post Media: ", this.post);
     
     return this.post;
   }
@@ -163,7 +163,7 @@ class PostFactory implements IPostFactory{
    * Add Post Media
    */
   addPostMedia(): void {
-    console.log("Media: ", this.source.media);
+    logger.debug("Media: ", this.source.media);
     
     const providedMedia: PostMedia[] = (this.source.media || []).map((mediaData) => {
       return {
@@ -202,7 +202,7 @@ class PostFactory implements IPostFactory{
     }
 
     this.stagedMedia = [...providedMedia];
-    console.log("Staged Media: ", this.stagedMedia);
+    logger.debug("Staged Media: ", this.stagedMedia);
   }
 
   addToMediaStage(mediaData: PostMedia): void {

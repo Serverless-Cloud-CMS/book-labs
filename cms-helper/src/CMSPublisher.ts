@@ -2,6 +2,7 @@ import CatalogEntry from "./CatalogEntry.js";
 import PostFactory from "./PostFactory.js";
 import {PostData, PostMedia, PostSubmitData} from "./IPostData";
 import {Catalog, ICMSDelegate} from "./ICMSDelegate";
+import logger from './Logger.js';
 
 export interface IPublisher {
     publishContent(postKey: string, aiSummaryEnabled: boolean ): Promise<{ post: PostData, catalogEntry: CatalogEntry }>;
@@ -29,76 +30,6 @@ export class CMSPublisher implements IPublisher{
     this.dataUpdates = [];
   }
 
-  // /**
-  //  * Transform the content of a post into a PostFactory object.
-  //  * @param postKey - The key of the post to transform
-  //  * @returns A PostFactory object containing the transformed post
-  //  */
-  // private async transformContentFactory(postKey: string): Promise<PostFactory> {
-  //   console.debug(`Publishing Content for ${postKey}`);
-  //   const post = await this.dao.getPost(postKey);
-  //   console.debug(`Post: ${JSON.stringify(post)}`);
-  //   //Convert Post
-  //   let factory = new PostFactory(this.dao.getPrefix(), this.dao.getMediaPrefix(), this.dao.getMediaConfig());
-  //   factory.transform(post);
-  //   return factory;
-  // }
-  //
-  // /**
-  //  * Publish transformed content with optional AI-generated summary
-  //  * @param post - The post to publish
-  //  * @param aiSummaryEnabled - Whether to enable AI summary generation
-  //  * @returns The key of the transformed post
-  //  */
-  // private async publishTransformContent(post: PostData, aiSummaryEnabled: boolean = false): Promise<string> {
-  //   try {
-  //     let transformedPost = JSON.parse(JSON.stringify(post));
-  //     let summary = "";
-  //     if (aiSummaryEnabled) {
-  //       const content = JSON.stringify(transformedPost.pageBody.content);
-  //       let prompt = `${this.PROMPT_PREFIX} <content>${content}</content>`;
-  //       summary = await this.dao.generateAISummary(prompt);
-  //       console.log(`Summary: ${summary}`);
-  //     }
-  //     transformedPost.pageBody.summary = summary;
-  //     console.log(`Transformed Post: ${JSON.stringify(transformedPost)}`);
-  //
-  //     //Save Transformed Versioned Post
-  //     await this.dao.publishPost(transformedPost.key, transformedPost);
-  //
-  //     return transformedPost.key;
-  //   } catch (e) {
-  //     console.error("Failed Updating Items for Catalog: ", e);
-  //     throw new Error(e as string);
-  //   }
-  // }
-
-  // /**
-  //  * Process and catalog a post
-  //  * @param postKey - The key of the post to catalog
-  //  * @returns The URL of the cataloged content
-  //  */
-  // async catalogDelegate(postKey: string): Promise<string> {
-  //   // Catalog Entry - Release the Post to the Catalog
-  //   const post = await this.dao.getPublishedObject(postKey);
-  //   let entry = new CatalogEntry(post, post.pageBody.summary, this.dao.getCatalogPrefix());
-  //   console.log(`1. Catalog Entry Key: ${post.key}`);
-  //   let url = await this.dao.catalogContent(post, entry);
-  //   console.log(`2. Catalog Entry URL: ${url}`);
-  //   let dataUpdates: Promise<void>[] = [];
-  //   entry.mediaTypes().forEach(x => {
-  //     if (post.hasOwnProperty(x)) {
-  //       console.info(`CatalogEntry Entry ${x} Queued to be Copied to Catalog Bucket`);
-  //       post[x].forEach((m: { pubSrc: string, src: string }) => {
-  //         dataUpdates.push(this.dao.catalogMedia(m.pubSrc, m.src));
-  //       });
-  //     }
-  //   });
-  //   //Save All Files
-  //   await Promise.all(dataUpdates);
-  //   return url;
-  // }
-
   /**
    * Publish content to the catalog
    * @param postKey - The key of the post to publish
@@ -108,7 +39,7 @@ export class CMSPublisher implements IPublisher{
   async publishContent(postKey: string, aiSummaryEnabled: boolean = false): Promise<{ post: PostData, catalogEntry: CatalogEntry }> {
     try {
       const post = await this.dao.getPublishedObject(postKey);
-        console.log(`post: ${JSON.stringify(post)}`);
+        logger.debug(`post: ${JSON.stringify(post)}`);
       let summary = "";
       if (aiSummaryEnabled && (!("summary" in post.pageBody) || post.pageBody.summary === "")) {
         const content = JSON.stringify(post.pageBody.content);
@@ -117,18 +48,18 @@ export class CMSPublisher implements IPublisher{
       } else {
         summary = post.pageBody.summary || "";
       }
-      console.log(`Summary: ${summary}`);
+      logger.debug(`Summary: ${summary}`);
       const catalogEntry = new CatalogEntry(post, summary, this.dao.getCatalogPrefix());
       this.dataUpdates.push(this.dao.catalogContent(catalogEntry.src));
       for (const cat of post.pageHeader.categories) {
-        console.log(`Category ${cat} using ${post.pageHeader.categories}`);
+        logger.debug(`Category ${cat} using ${post.pageHeader.categories}`);
         await this.publishCatalog(post, catalogEntry, cat);
       }
-      console.log(`Catalog Entry: ${catalogEntry.mediaTypes}`);
+      logger.debug(`Catalog Entry: ${catalogEntry.mediaTypes}`);
       catalogEntry.mediaTypes.forEach(x => {
-          console.log(`Media Type ${x}`);
+          logger.debug(`Media Type ${x}`);
         if ("images" in post) {
-          console.info(`CatalogEntry Entry ${x} Queued to be Copied to Publish Bucket`);
+          logger.debug(`CatalogEntry Entry ${x} Queued to be Copied to Publish Bucket`);
           post.images.forEach((m: PostMedia) => {
             this.dataUpdates.push(this.dao.catalogMedia(m.pubSrc, m.src));
           });
@@ -138,7 +69,7 @@ export class CMSPublisher implements IPublisher{
       await Promise.all(this.dataUpdates);
       return { post: post, catalogEntry: catalogEntry };
     } catch (e) {
-      console.error("Failed Updating Items for Catalog: ", e);
+      logger.error("Failed Updating Items for Catalog: ", e);
       throw new Error(e as string);
     }
   }
@@ -167,7 +98,7 @@ export class CMSPublisher implements IPublisher{
       }
       this.dataUpdates.push(this.dao.addCatalogItem(catalogEntry, category));
     } catch (e) {
-      console.error(e);
+      logger.error(e);
       throw e;
     }
   }
@@ -185,7 +116,7 @@ export class CMSPublisher implements IPublisher{
       //Save All Files
       await Promise.all(this.dataUpdates);
     } catch (e) {
-      console.error("Failed Removing Items for Catalog: ", e);
+      logger.error("Failed Removing Items for Catalog: ", e);
       throw new Error(e as string);
     }
   }

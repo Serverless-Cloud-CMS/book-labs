@@ -12,6 +12,7 @@ export default {
         "./ContentTrie.js": "./ContentTrie",
         "./CatalogEntry.js": "./CatalogEntry",
         "./PostFactory.js": "./PostFactory",
-        "./IDataAccessObject.js": "./IDataAccessObject"
+        "./IDataAccessObject.js": "./IDataAccessObject",
+        "./Logger.js": "./Logger"
     }
 };

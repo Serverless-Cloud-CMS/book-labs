@@ -1,4 +1,5 @@
 import {S3Event} from "aws-lambda";
+import logger from './Logger.js';
 
 export interface EventObject {
     key: string;

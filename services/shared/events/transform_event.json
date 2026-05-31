@@ -1,0 +1,29 @@
+{
+  "version": "0",
+  "id": "a7b16a22-528f-b809-afa9-5f475c17431e",
+  "detail-type": "content-changes",
+  "source": "io.buildcloudcms.content.ready",
+  "account": "829043575575",
+  "time": "2025-10-18T16:45:15Z",
+  "region": "us-west-2",
+  "resources": [],
+  "detail": {
+    "transform": {
+      "status": "Content Transform Success",
+      "event": "content-changes",
+      "post": {
+        "key": "ready-to-publish/cea32894-f6c5-4742-bb3b-532cf75659ad.b0165dce-5cf8-4e29-b8eb-cb206956db3b.json",
+        "published_data": {
+          "id": "307e3ea7-b593-4014-8dc7-e08bb58eedba",
+          "key": "stage/cea32894-f6c5-4742-bb3b-532cf75659ad.307e3ea7-b593-4014-8dc7-e08bb58eedba.json",
+          "published_date": "2025-10-18T16:45:10.003Z"
+        },
+        "bucket": "mason-cms-app-pipeline-2d74e9-preview-index",
+        "name": "create",
+        "ai_image_generated": false
+      },
+      "messageId": ""
+    },
+    "source": "io.buildcloudcms.content.ready"
+  }
+}

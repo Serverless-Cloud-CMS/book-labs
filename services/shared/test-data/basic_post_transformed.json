@@ -1,0 +1,32 @@
+{
+  "id": "4be5ea91-95e8-4e14-ae74-d7be6f6e5600",
+  "key": "ready-to-publish/basic_post.4be5ea91-95e8-4e14-ae74-d7be6f6e5600.json",
+  "pageHeader": {
+    "title": "Editor Updates",
+    "id": "d6619cb1-5f29-4ce1-b590-f137167ff252",
+    "postTemplate": "basic",
+    "categories": [
+      "general"
+    ],
+    "srcVersion": "Gb5OTgYmGpUrcu2SYek_dMsIHGEyI.vh",
+    "author": "JR",
+    "published_data": {
+      "id": "1fd19540-d98e-4dc2-97cd-574455873d29",
+      "key": "published/EditorKey.1fd19540-d98e-4dc2-97cd-574455873d29.json"
+    }
+  },
+  "pageBody": {
+    "title": "Editor Updates",
+    "summary": "",
+    "postdate": "2025-01-30",
+    "content": [
+      {
+        "p": [
+          {
+            "text": "Local test of updates."
+          }
+        ]
+      }
+    ]
+  }
+}

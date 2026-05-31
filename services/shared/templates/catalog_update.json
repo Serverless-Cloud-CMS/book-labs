@@ -1,0 +1,24 @@
+{
+  "header": {
+    "description": "Example Blog"
+  },
+  "latest": [],
+  "catalog": {
+    "ready-to-publish/test_post.json012345677889": {
+      "id": "ready-to-publish/test_post.json012345677889",
+      "src": "data/test_post.012345677889.json",
+      "key": "test_post.json",
+      "bucket": "event-test-bucket-not-real",
+      "title": "A Blog Post",
+      "postdate": "2019-02-14T01:23:27.179Z",
+      "categories": [
+        "aws"
+      ],
+      "author": "Test",
+      "template": "basic",
+      "srcVersion": "012345677889",
+      "teaserMedia": [],
+      "content": "A test of some emergency system."
+    }
+  }
+}

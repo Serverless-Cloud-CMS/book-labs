@@ -1,4 +1,5 @@
 // Define interfaces for ContentTrie
+import logger from './Logger.js';
 
 /**
  * Media item in the staging area
@@ -140,7 +141,7 @@ class ContentTrie extends Array<any> {
                       attributes[attr] = this.attributeValue(attr, preTag);
                     }
                   } catch (attrError: any) {
-                    console.warn(`Error extracting attribute ${attr} from pre tag: ${attrError.message}`);
+                    logger.warn(`Error extracting attribute ${attr} from pre tag: ${attrError.message}`);
                   }
                 });
 
@@ -182,7 +183,7 @@ class ContentTrie extends Array<any> {
                           try {
                             spanClass = this.attributeValue("class", spanTag);
                           } catch (error) {
-                            console.warn(`Error extracting class from span: ${(error as Error).message}`);
+                            logger.warn(`Error extracting class from span: ${(error as Error).message}`);
                           }
                         }
 
@@ -190,7 +191,7 @@ class ContentTrie extends Array<any> {
                           try {
                             spanStyle = this.attributeValue("style", spanTag);
                           } catch (error) {
-                            console.warn(`Error extracting style from span: ${(error as Error).message}`);
+                            logger.warn(`Error extracting style from span: ${(error as Error).message}`);
                           }
                         }
 
@@ -237,7 +238,7 @@ class ContentTrie extends Array<any> {
                             try {
                               spanClass = this.attributeValue("class", spanTag);
                             } catch (error) {
-                              console.warn(`Error extracting class from span: ${(error as Error).message}`);
+                              logger.warn(`Error extracting class from span: ${(error as Error).message}`);
                             }
                           }
 
@@ -245,7 +246,7 @@ class ContentTrie extends Array<any> {
                             try {
                               spanStyle = this.attributeValue("style", spanTag);
                             } catch (error) {
-                              console.warn(`Error extracting style from span: ${(error as Error).message}`);
+                              logger.warn(`Error extracting style from span: ${(error as Error).message}`);
                             }
                           }
 
@@ -283,7 +284,7 @@ class ContentTrie extends Array<any> {
                   index = subTree.populateTree(rawDataTree, tag, endIndex);
                 }
               } catch (error) {
-                console.error(`Error processing pre tag: ${(error as Error).message}`);
+                logger.error(`Error processing pre tag: ${(error as Error).message}`);
                 // Fall back to regular pre tag handling
                 index = subTree.populateTree(rawDataTree, tag, endIndex);
               }

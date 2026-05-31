@@ -1,0 +1,53 @@
+resource "random_id" "server" {
+  keepers = {
+    # Generate a new id each time we switch to a new AMI id
+    workspace = terraform.workspace
+  }
+  byte_length = 3
+}
+
+locals {
+  stack-name = "cms-managed-${terraform.workspace}-samlocal-${random_id.server.dec}"
+}
+
+data "aws_cloudformation_export" "cfn_role" {
+  name = "${terraform.workspace}-ci-cfn-role-arn"
+}
+
+resource "aws_cloudformation_stack" "test-resources" {
+  name = "${local.stack-name}"
+  template_body = file("${path.module}/test-template.yaml")
+  iam_role_arn = data.aws_cloudformation_export.cfn_role.value
+  parameters = {
+    TestPrefix = "${local.stack-name}"
+  }
+  capabilities = ["CAPABILITY_NAMED_IAM"]
+
+}
+
+resource "local_file" "test-env" {
+  content     = <<-EOT
+{
+  "CMSContentTransformFunction": {
+    "PUBLISH_BUCKET": "${aws_cloudformation_stack.test-resources.outputs["TestBucket"]}",
+    "STAGE_BUCKET": "${aws_cloudformation_stack.test-resources.outputs["TestBucket"]}",
+    "LIBRARY_LOCATION": "/opt/nodejs",
+    "NOTIFICATION_EVENT_SOURCE": "testing",
+    "NOTIFICATION_ENDPOINT": "${aws_cloudformation_stack.test-resources.outputs["TestBridge"]}"
+  },
+  "TestRoles": {
+    "TransformRole": "${aws_cloudformation_stack.test-resources.outputs["TestRole"]}"
+  }
+}
+EOT
+  filename = "services/shared/sam-tests/local.json"
+  depends_on = [aws_cloudformation_stack.test-resources]
+}
+
+output "test-bucket" {
+  value = "${aws_cloudformation_stack.test-resources.outputs["TestBucket"]}"
+}
+
+output "test-role" {
+  value = "${aws_cloudformation_stack.test-resources.outputs["TestRole"]}"
+}

@@ -1,3 +1,5 @@
+import logger from './Logger.js';
+
 interface SiteMenuData {
   site: {
     title: string;
@@ -28,9 +30,9 @@ export class SiteMenu {
           catalogData: {}
         }
       };
-      console.log("SiteMenu: ", siteMenu);
+      logger.debug("SiteMenu: ", siteMenu);
     } else {
-      console.log("SiteMenu: ", siteMenu);
+      logger.debug("SiteMenu: ", siteMenu);
     }
     this.site = siteMenu;
   }

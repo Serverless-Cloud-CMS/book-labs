@@ -1,0 +1,61 @@
+{
+  "id": "ready-to-publish/test_post.json",
+  "pageHeader": {
+    "title": "A Blog Post",
+    "postId": "987654321",
+    "postTemplate": "basic",
+    "categories": [
+      "aws"
+    ],
+    "srcVersion": "66666666666",
+    "author": "Test"
+  },
+  "pageBody": {
+    "title": "A Blog Post",
+    "postdate": "2019-02-14T01:23:27.179Z",
+    "content": [
+      {
+        "p": [
+          {
+            "img": [
+              {
+                "src": "id::test.png"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "text": "\\n"
+      },
+      {
+        "ul": [
+          {
+            "li": [
+              {
+                "text": "A"
+              }
+            ]
+          },
+          {
+            "li": [
+              {
+                "text": "B"
+              }
+            ]
+          },
+          {
+            "li": [
+              {
+                "text": "C"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "root": "\\n\""
+      }
+    ]
+  }
+}

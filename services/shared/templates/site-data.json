@@ -1,0 +1,16 @@
+{
+    "site": {
+        "title": "Serverless CMS",
+        "version": "0.3.0"
+    },
+    "library": {
+        "catalogData": {
+            "aws": {
+                "type": "aws",
+                "src": "data/catalog/aws.json",
+                "title": "aws"
+            }
+        }
+
+    }
+}

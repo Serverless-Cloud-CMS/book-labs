@@ -1,0 +1,16 @@
+{
+  "transform": {
+    "ContentTransformStatus": "Content Transform Success",
+    "event": "PutObject",
+    "post": {
+      "key": "ready-to-publish/basic_post_transformed_updated.json",
+      "metadata": {
+        "key": "1828dndn-12b0-4129-940d-77ee4008339c"
+      },
+      "bucket": "",
+      "preview_url": "https://technomason.com",
+      "title": "A New Post Ticket Event Test",
+      "name": "PutObject"
+    }
+  }
+}

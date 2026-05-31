@@ -1,6 +1,7 @@
 import PostFactory from '../PostFactory';
 import fs from 'fs';
 import { PostSubmitData } from '../IPostData';
+import logger from '../Logger';
 
 describe('PostFactory', () => {
     let postFactory: PostFactory;
@@ -23,7 +24,7 @@ describe('PostFactory', () => {
         const content = result.pageBody.content;
         for (let i = 0; i < content.length; i++) {
             if (content[i].pre) {
-                console.log(JSON.stringify(content[i].pre, null, 2));
+                logger.debug(JSON.stringify(content[i].pre, null, 2));
                 break;
             }
         }
@@ -67,7 +68,7 @@ describe('PostFactory', () => {
             expect(postFactory.getStageMedia().length).toBe(data.media.length);
             expect(postFactory.getStageMedia()[0].description).toBe(data.media[0].description);
         }
-        console.log(result);
+        logger.debug(result);
     });
 
     test('transform should correctly transform paragraph content', () => {
@@ -86,7 +87,7 @@ describe('PostFactory', () => {
         const result = postFactory.transform(data);
 
         expect(result.pageBody.content).toBeDefined();
-        console.log(JSON.stringify(result.pageBody.content));
+        logger.debug(JSON.stringify(result.pageBody.content));
         expect(JSON.stringify(result.pageBody.content)).not.toContain('span');
     });
 

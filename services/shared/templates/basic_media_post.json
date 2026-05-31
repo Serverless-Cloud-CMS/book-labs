@@ -1,0 +1,13 @@
+{
+  "template":"basic",
+  "category":"aws",
+  "title":"blog_post",
+  "postInfo":{
+    "author":"Tester",
+    "posted":"2018-06-12T12:23:00.000Z"
+  },
+  "content":{
+    "type":"html",
+    "body":"<h1>Test Heading</h1><p>Paragraph Tag<img src='media/test.png' /></p>"
+  }
+}

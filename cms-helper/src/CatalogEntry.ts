@@ -1,6 +1,6 @@
 import {PostData} from "./IPostData";
 import {MediaType} from "./IDataAccessObject.js";
-
+import logger from './Logger.js';
 
 interface ContentItem {
   [key: string]: any;
@@ -41,7 +41,7 @@ export class CatalogEntry {
       this.addContentTeaser(post);
     }
     this.addMediaTeaser(post);
-    console.log("Hello - " + JSON.stringify(this));
+    logger.debug("Hello - " + JSON.stringify(this));
   }
 
   private generateId(post: PostData): string {
@@ -63,10 +63,10 @@ export class CatalogEntry {
   private addContentTeaser(data: PostData): void {
     const max_tease = 500;
     this.content = [];
-    console.log(data.pageBody.content);
+    logger.debug(data.pageBody.content);
     
     if (Array.isArray(data.pageBody.content) && data.pageBody.content.length > 0) {
-      console.log("here");
+      logger.debug("here");
       let count = 0;
       for (let i = 0; i < data.pageBody.content.length; i++) {
         let cur_elem = data.pageBody.content[i];

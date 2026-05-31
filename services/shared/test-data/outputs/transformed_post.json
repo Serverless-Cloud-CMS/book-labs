@@ -1,0 +1,27 @@
+{
+  "id": "d6619cb1-5f29-4ce1-b590-f137167ff252",
+  "key": "published/transformed/basic_post.e39f6766-a5c5-4b03-8981-85b8d02553cf.json",
+  "pageHeader": {
+    "title": "Editor Updates",
+    "id": "0772dd79-eb81-4fd9-87a0-2b2cea9aacb2",
+    "postTemplate": "basic",
+    "categories": [
+      "general"
+    ],
+    "author": "JR"
+  },
+  "pageBody": {
+    "title": "Editor Updates",
+    "postdate": "2025-01-30",
+    "content": [
+      {
+        "p": [
+          {
+            "text": "Local test of updates."
+          }
+        ]
+      }
+    ],
+    "summary": "Some Summary"
+  }
+}

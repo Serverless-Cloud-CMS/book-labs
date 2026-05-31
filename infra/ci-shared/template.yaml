@@ -103,6 +103,11 @@ Resources:
                 Effect: Allow
                 Resource: !Sub "arn:aws:cognito-identity:*:${AWS::AccountId}:identitypool/*"
               - Action:
+                  - 'events:*'
+                Effect: Allow
+                Resource:
+                  - !Sub "arn:aws:events:*:${AWS::AccountId}:event-bus/cms-*"
+              - Action:
                   - "iam:CreateUser"
                   - "iam:DeleteUser"
                 Effect: Deny

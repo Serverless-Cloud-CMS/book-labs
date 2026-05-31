@@ -1,0 +1,12 @@
+{
+  "detail": {
+    "event": "content-ready-for-release",
+    "status": "Content Release Request",
+    "post": {
+      "key": "published/transformed/Change2.9592e5f5-8384-42e9-a228-c985c9aaa06e.json",
+      "bucket": ""
+    }
+  },
+  "detail-type": ["workflow-post-ready-for-release"],
+  "source": ["io.buildcloudcms.eventbus.release"]
+}

@@ -1,0 +1,65 @@
+{
+  "id": "10d49b81-5412-4aac-bd70-dd46344a202d",
+  "key": "ready-to-publish/basic_media_post.10d49b81-5412-4aac-bd70-dd46344a202d.json",
+  "pageHeader": {
+    "title": "Editor Updates",
+    "id": "d6619cb1-5f29-4ce1-b590-f137167ff252",
+    "postTemplate": "basic",
+    "categories": [
+      "general"
+    ],
+    "srcVersion": "Gb5OTgYmGpUrcu2SYek_dMsIHGEyI.vh",
+    "author": "JR",
+    "published_data": {
+      "id": "1fd19540-d98e-4dc2-97cd-574455873d29",
+      "key": "published/EditorKey.1fd19540-d98e-4dc2-97cd-574455873d29.json"
+    }
+  },
+  "pageBody": {
+    "title": "Editor Updates",
+    "summary": "",
+    "postdate": "2025-01-30",
+    "content": [
+      {
+        "p": [
+          {
+            "text": "Local test of updates."
+          }
+        ]
+      },
+      {
+        "img": [
+          {
+            "src": "id::boats.jpg",
+            "width": "rc=",
+            "height": "c="
+          }
+        ]
+      }
+    ]
+  },
+  "images": [
+    {
+      "src": "stage/boats.cpVEcy0efnpMtBrWb6wJx7_XIH4tu99T.jpg",
+      "title": "Image 1",
+      "description": "Description 1",
+      "type": "image",
+      "order": 1,
+      "tags": [
+        "tag1"
+      ],
+      "origSrc": "stage/boats.jpg",
+      "pubSrc": "ready-to-publish/boats.cpVEcy0efnpMtBrWb6wJx7_XIH4tu99T.jpg"
+    },
+    {
+      "src": "stage/boats.cpVEcy0efnpMtBrWb6wJx7_XIH4tu99T.jpg",
+      "title": "boats.jpg",
+      "description": "",
+      "type": "image",
+      "order": 0,
+      "tags": [],
+      "origSrc": "stage/boats.jpg",
+      "pubSrc": "ready-to-publish/boats.cpVEcy0efnpMtBrWb6wJx7_XIH4tu99T.jpg"
+    }
+  ]
+}
