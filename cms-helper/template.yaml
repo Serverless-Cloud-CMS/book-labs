@@ -16,7 +16,7 @@ Resources:
       Description: "Code for CMS Processes and Data Moves"
       ContentUri: build/
       CompatibleRuntimes:
-        - nodejs20.x
+        - nodejs22.x
       LicenseInfo: 'Available under the MIT-0 license.'
       RetentionPolicy: Retain
 

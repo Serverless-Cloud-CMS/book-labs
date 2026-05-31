@@ -32,7 +32,7 @@ Resources:
       CodeUri: .
       FunctionName: !Sub "${DeploymentPrefix}-transform-app"
       Handler: index.contentTransform
-      Runtime: nodejs20.x
+      Runtime: nodejs22.x
       Layers:
         - !Ref DataLayer
       Policies:
@@ -58,8 +58,8 @@ Resources:
       Description: "Code for CMS Processes and Data Moves"
       ContentUri: ../shared/dist
       CompatibleRuntimes:
-        - nodejs20.x
+        - nodejs22.x
       LicenseInfo: 'Available under the MIT-0 license.'
       RetentionPolicy: Retain
     Metadata:
-      BuildMethod: nodejs20.x
+      BuildMethod: nodejs22.x

@@ -4,7 +4,6 @@ import { IDataAccessObject, AWSCredentials, ImageGenerationParams } from './IDat
 import {EventBuilder, EventObject} from "./EventBuilder";
 import {PostData, PostSubmitData, Media, PostMedia} from './IPostData';
 import CatalogEntry from "./CatalogEntry";
-import CMSClient from "./CMSClient";
 import PostFactory from "./PostFactory";
 import CMSPublisher from "./CMSPublisher";
 import {GenericEventObject} from "./EventBuilder";
@@ -20,7 +19,6 @@ export  {
     PostData,
     PostSubmitData,
     CatalogEntry,
-    CMSClient,
     EventObject,
     PostFactory,
     CMSPublisher,

@@ -20,13 +20,13 @@ export  class AWSDAO implements IDataAccessObject {
             this.eb = new EventBridgeClient({ region: aws.region, credentials: aws.credentials });
             this.sns = new SNSClient({ region: aws.region, credentials: aws.credentials });
             this.sqs = new SQSClient({ region: aws.region, credentials: aws.credentials });
-            this.ai = new BedrockRuntimeClient({ region: 'us-east-1', credentials: aws.credentials });
+            this.ai = new BedrockRuntimeClient({ region: 'us-west-2', credentials: aws.credentials });
         } else {
             this.s3 = new S3Client();
             this.eb = new EventBridgeClient();
             this.sns = new SNSClient();
             this.sqs = new SQSClient();
-            this.ai = new BedrockRuntimeClient({ region: 'us-east-1' });
+            this.ai = new BedrockRuntimeClient({ region: 'us-west-2' });
         }
     }
 
