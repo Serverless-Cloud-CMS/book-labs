@@ -1,0 +1,258 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: "CMS Static S3 WebSite Example"
+
+Transform:
+  - AWS::LanguageExtensions
+  - AWS::Serverless-2016-10-31
+
+# Setup the Parameters for the S3 Bucket for Web Site Files.  Does not use a Route53 or CName setup.
+# See template-domain.yaml for that example.  Assuming a test is not using a custom domain name.
+Parameters:
+  WebSiteBucketPrefix:
+    Type: String
+  DeploymentPrefix:
+    Type: String
+  Environment:
+    Type: String
+    Default: "test"
+  Hostname:
+    Type: String
+    Default: "N/A"
+  HostedZoneName:
+    Type: String
+    Default: "N/A"
+  CNames:
+    Type: CommaDelimitedList
+    Default: "N/A"
+  CertArn:
+    Type: String
+    Default: "N/A"
+  HostedZoneId:
+    Type: String
+    Default: "N/A"
+  EventBusName:
+    Type: String
+
+Mappings:
+  SAMApps:
+    Indexer:
+      id:
+      version:
+    Transformer:
+      id:
+      version:
+    Workflow:
+      id:
+      version:
+
+
+Conditions:
+  CreateProdResources:
+    Fn::Equals:
+      [{"Ref" : "Environment"}, "prod"]
+  CreateTestResources:
+    Fn::Not:
+      - Fn::Equals:
+          [{"Ref": "Environment"}, "prod"]
+  CreateHostedResources:
+    Fn::Not:
+      - Fn::Equals:
+          [{"Ref": "HostedZoneName"}, "N/A"]
+
+Resources:
+
+  EventBus:
+    Type: AWS::Events::EventBus
+    Properties:
+      Name: !Ref EventBusName
+
+  WorkflowEventBus:
+    Type: AWS::Events::EventBus
+    Properties:
+      Name: !Sub "${EventBusName}-workflow"
+
+  Route53Alias:
+    Type: AWS::Route53::RecordSet
+    Condition: CreateHostedResources
+    Properties:
+      Name: !Ref Hostname
+      Type: A
+      HostedZoneName: !Ref HostedZoneName
+      AliasTarget:
+        DNSName:
+          Fn::GetAtt: [ ProductionWebStack, Outputs.WebSiteURL ]
+        HostedZoneId: !Ref HostedZoneId
+
+  CMSTranslationApp:
+    Type: AWS::Serverless::Application
+    Properties:
+      Location:
+        ApplicationId: !FindInMap [SAMApps, Transformer, id]
+        SemanticVersion: !FindInMap [SAMApps, Transformer, version]
+      Parameters:
+        ContentForTransformBucket: !Sub "${WebSiteBucketPrefix}-transform"
+        PublishedTransformedContentBucket: !Sub "${WebSiteBucketPrefix}-preview-index"
+        SiteCloudFront: "REMOVE"
+        DeploymentPrefix:  !Sub "${DeploymentPrefix}-transform"
+        EventBusName: !Ref EventBusName
+        ContentReadyEventSource: "io.buildcloudcms.content.ready"
+
+  CMSIndexerApp:
+    Type: AWS::Serverless::Application
+    Properties:
+      Location:
+        ApplicationId: !FindInMap [SAMApps, Indexer, id]
+        SemanticVersion: !FindInMap [SAMApps, Indexer, version]
+      Parameters:
+        IndexedContentBucket: !Sub "${WebSiteBucketPrefix}-api"
+        ContentForIndexingBucket: !Sub "${WebSiteBucketPrefix}-index"
+        DeploymentPrefix: !Sub "${DeploymentPrefix}-indexer"
+        EventBusName: !Ref EventBusName
+        WorkflowEventBusName: !Ref WorkflowEventBus
+        ContentReadyEventSource: "io.buildcloudcms.content.release.approved"
+        ContentPublishedEventSource: "io.buildcloudcms.content.released"
+        ContentIndexEnvironment: "published"
+
+  CMSPreviewIndexerApp:
+    Type: AWS::Serverless::Application
+    Properties:
+      Location:
+        ApplicationId: !FindInMap [SAMApps, Indexer, id]
+        SemanticVersion: !FindInMap [SAMApps, Indexer, version]
+      Parameters:
+        IndexedContentBucket: !Sub "${WebSiteBucketPrefix}-preview-api"
+        ContentForIndexingBucket: !Sub "${WebSiteBucketPrefix}-preview-index"
+        DeploymentPrefix: !Sub "${DeploymentPrefix}-preview-indexer"
+        EventBusName: !Ref EventBusName
+        WorkflowEventBusName: !Ref WorkflowEventBus
+        ContentReadyEventSource: "io.buildcloudcms.content.ready"
+        ContentPublishedEventSource: "io.buildcloudcms.content.published"
+        ContentIndexEnvironment: "preview"
+        KeyPublishPrefix: "ready-for-preview"
+
+  CMSWorkflowApp:
+    Type: AWS::Serverless::Application
+    Properties:
+      Location:
+        ApplicationId: !FindInMap [SAMApps, Workflow, id]
+        SemanticVersion: !FindInMap [SAMApps, Workflow, version]
+      Parameters:
+        ContentPublishedEventSource: "io.buildcloudcms.content.published"
+        ContentReleasedEventSource: "io.buildcloudcms.content.released"
+        ContentApprovedEventSource: "io.buildcloudcms.content.approved"
+        EventBusName: !Ref WorkflowEventBus
+        ReleasePublishBucket: !Sub "${WebSiteBucketPrefix}-index"
+        PreviewPublishBucket: !Sub "${WebSiteBucketPrefix}-preview-index"
+        DeploymentPrefix:  !Sub "${DeploymentPrefix}-workflow"
+        WorkflowBucket: !Sub "${DeploymentPrefix}-workflow"
+        TransformBucket: !Sub "${WebSiteBucketPrefix}-transform"
+        MetaDataPrefix: "metadata/"
+
+  PreviewWebStack:
+    Type: AWS::CloudFormation::Stack
+    Properties:
+      Parameters:
+        WebSiteBucketName: !Sub "${WebSiteBucketPrefix}-preview-site"
+        Environment: !Ref Environment
+      Tags:
+        -
+          Key: "Environment"
+          Value: !Ref Environment
+      TemplateURL: ../infra/templates/static-site/s3-static-site-template.yaml
+      TimeoutInMinutes: 20
+
+  TestWebStack:
+    Type: AWS::CloudFormation::Stack
+    Condition: CreateTestResources
+    Properties:
+      Parameters:
+        WebSiteBucketName: !Sub "${WebSiteBucketPrefix}-website"
+        Environment: !Ref Environment
+      Tags:
+        -
+          Key: "Environment"
+          Value: !Ref Environment
+      TemplateURL: ../infra/templates/static-site/s3-static-site-template.yaml
+      TimeoutInMinutes: 20
+
+  ProductionWebStack:
+    Type: AWS::CloudFormation::Stack
+    Condition: CreateProdResources
+    Properties:
+      Parameters:
+        WebSiteBucketName: !Sub "${WebSiteBucketPrefix}-website"
+        ProductionName: !Ref DeploymentPrefix
+      Tags:
+        -
+          Key: "Environment"
+          Value: !Ref Environment
+      TemplateURL: ../infra/templates/cloudfront/template.yaml
+      TimeoutInMinutes: 60
+
+
+Outputs:
+  WebSiteURL:
+    Value:
+      Fn::If:
+        - CreateTestResources
+        -
+          Fn::GetAtt:
+            [ TestWebStack, Outputs.WebSiteURL ]
+        -
+          Fn::GetAtt:
+            [ ProductionWebStack, Outputs.WebSiteURL ]
+    Condition: CreateTestResources
+    Description: URL for website hosted on S3
+  PreviewWebSiteURL:
+    Value:
+      Fn::GetAtt:
+        [ PreviewWebStack, Outputs.WebSiteURL ]
+    Description: URL for website hosted on S3
+  StackBucketPrefix:
+    Value:
+      Ref:
+        WebSiteBucketPrefix
+    Description: Website Parameter
+  WebStackName:
+    Value:
+      Fn::If:
+        - CreateTestResources
+        -
+          Fn::GetAtt:
+            [ TestWebStack, Outputs.WebStackName ]
+        -
+          Fn::GetAtt:
+            [ ProductionWebStack, Outputs.WebStackName ]
+    Description: Web Stack Name
+  PublishBucket:
+    Value:
+      Fn::Sub:
+        "${WebSiteBucketPrefix}-preview-index"
+    Condition: CreateTestResources
+    Description: URL for website hosted on S3
+  ContentAPIEndPoint:
+    Value:
+      Fn::GetAtt:
+        [ CMSIndexerApp, Outputs.CONTENTURL ]
+  CatalogAPIEndPoint:
+    Value:
+      Fn::GetAtt:
+        [ CMSIndexerApp, Outputs.APIURL ]
+  PreviewContentAPIEndPoint:
+    Value:
+      Fn::GetAtt:
+        [ CMSPreviewIndexerApp, Outputs.CONTENTURL ]
+  PreviewCatalogAPIEndPoint:
+    Value:
+      Fn::GetAtt:
+        [ CMSPreviewIndexerApp, Outputs.APIURL ]
+  EventBridge:
+    Value: !GetAtt WorkflowEventBus.Arn
+    Description: Event Bridge
+    Export:
+      Name: !Sub ${AWS::StackName}-wrk-event-bridge
+  CMSEventBridge:
+    Value: !GetAtt EventBus.Arn
+    Description: Event Bridge
+    Export:
+      Name: !Sub ${AWS::StackName}-cms-event-bridge

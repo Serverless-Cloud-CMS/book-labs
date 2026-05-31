@@ -11,6 +11,20 @@ locals {
   auth-namespace-id = "${local.auth-namespace}-${random_id.server.dec}"
 }
 
+data "aws_caller_identity" "current" {}
+
+data "aws_serverlessapplicationrepository_application" "indexer" {
+  application_id = "arn:aws:serverlessrepo:${var.region}:${data.aws_caller_identity.current.account_id}:applications/cmslab-indexer-api"
+}
+
+data "aws_serverlessapplicationrepository_application" "transform" {
+  application_id = "arn:aws:serverlessrepo:${var.region}:${data.aws_caller_identity.current.account_id}:applications/cmslab-transform"
+}
+
+data "aws_serverlessapplicationrepository_application" "workflow" {
+  application_id = "arn:aws:serverlessrepo:${var.region}:${data.aws_caller_identity.current.account_id}:applications/cmslab-workflow-app"
+}
+
 # Use a Random ID Generator to keep some things unique.
 resource "random_id" "server" {
   keepers = {
@@ -39,27 +53,26 @@ resource "aws_cloudformation_stack" "auth" {
 
 # The actual CloudformationStack for the CI/CD Pipeline
 resource "aws_cloudformation_stack" "website" {
-  name          = local.namespace-id
+  name = local.namespace-id
   template_body = file("./cms/ci/ci-pipeline.yaml")
   parameters = {
-    Environment             = local.env
-    PipelineName            = "${local.namespace}-${var.branch}"
-    Repository              = var.repository
-    BranchName              = var.branch
-    TemplateFile            = "infra/templates/cloudfront/template.yaml"
-    TemplateConfigFile      = "infra/templates/cloudfront/template_config.json"
-    WebSiteBucketName       = "${local.namespace-id}-staticsite"
-    WebStackName            = "${local.namespace-id}-staticsite"
-    EditorStackName         = "${local.namespace-id}-editor"
-    EditorTemplateFile      = "infra/templates/protected-site/template.yaml"
-    AuthDomain              = local.auth-namespace-id
-    PublishBucketName       = "${local.namespace-id}-staticsite"
-    IdentityStackName       = aws_cloudformation_stack.auth.name
-    EditorWebSiteBucketName = "${local.namespace-id}-editorsite"
-    PreviewWebStackName     = "${local.namespace-id}-preview"
-    PreviewWebSiteBucketName     = "${local.namespace-id}-preview"
-    PreviewTemplateFile     = "infra/templates/static-site/s3-static-site-template.yaml"
-    PreviewTemplateConfigFile = "infra/templates/static-site/template_config.json"
+    Environment = local.env
+    PipelineName = "${local.namespace}-${var.branch}"
+    Repository = var.repository
+    BranchName = var.branch
+    TemplateFile = "cms/template.yaml"
+    TemplateConfigFile="cms/template_config.json"
+    WebSiteBucketPrefix = "${local.namespace-id}"
+    WebStackName = "${local.namespace-id}-staticsite"
+    EditorStackName = "${local.namespace-id}-editor"
+    EditorTemplateFile = "infra/templates/protected-site/template.yaml"
+    AuthDomain = local.auth-namespace-id
+    PublishBucketName = "${local.namespace-id}-transform"
+    IdentityStackName = aws_cloudformation_stack.auth.name
+    EditorWebSiteBucketName ="${local.namespace-id}-editorsite"
+    DeploymentPrefix = "${local.namespace-id}"
+    MetaDataBucket = "${local.namespace-id}-workflow"
+    MetaDataPrefix = "metadata/"
   }
   tags = {
     Environment = local.env
@@ -68,6 +81,26 @@ resource "aws_cloudformation_stack" "website" {
   capabilities = ["CAPABILITY_NAMED_IAM"]
 }
 
+output "Transformer_APP_Map" {
+  value = {
+    application_id   = data.aws_serverlessapplicationrepository_application.transform.application_id
+    semantic_version = data.aws_serverlessapplicationrepository_application.transform.semantic_version
+  }
+}
+output "Indexer_APP_Map" {
+  value = {
+    application_id   = data.aws_serverlessapplicationrepository_application.indexer.application_id
+    semantic_version = data.aws_serverlessapplicationrepository_application.indexer.semantic_version
+  }
+}
+
+output "Workflow_APP_Map" {
+  value = {
+    application_id   = data.aws_serverlessapplicationrepository_application.workflow.application_id
+    semantic_version = data.aws_serverlessapplicationrepository_application.workflow.semantic_version
+  }
+}
+
 output "deployment-prefix" {
-  value = "${local.namespace-id}-staticsite"
+  value = "${local.namespace-id}"
 }

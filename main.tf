@@ -20,7 +20,7 @@ module "web-ci" {
 module "cms-ci" {
   source     = "./cms/ci"
   repository = var.repository
-  branch     = "lab7-cms-workflow"
+  branch     = "lab12"
   region     = var.region
   depends_on = [module.shared-infra]
 }

@@ -35,7 +35,7 @@ describe('processCatalogUpdates', () => {
 
     beforeEach(() => {
         jest.clearAllMocks();
-
+        
         // Create mock instance
         mockDataProxy = {
             copy: jest.fn().mockResolvedValue({ success: true }),
@@ -56,7 +56,7 @@ describe('processCatalogUpdates', () => {
         };
 
         (AWSDAO as jest.MockedClass<typeof AWSDAO>).mockImplementation(() => mockDataProxy);
-
+        
         (logger.debug as jest.Mock) = jest.fn();
         (logger.error as jest.Mock) = jest.fn();
     });
@@ -211,7 +211,7 @@ describe('processContentPublished', () => {
 
     beforeEach(() => {
         jest.clearAllMocks();
-
+        
         mockDataProxy = {
             save: jest.fn().mockResolvedValue({ success: true }),
             describe: jest.fn().mockResolvedValue({}),
@@ -225,7 +225,7 @@ describe('processContentPublished', () => {
         };
 
         (AWSDAO as jest.MockedClass<typeof AWSDAO>).mockImplementation(() => mockDataProxy);
-
+        
         (logger.debug as jest.Mock) = jest.fn();
         (logger.error as jest.Mock) = jest.fn();
     });
@@ -237,7 +237,7 @@ describe('processContentPublished', () => {
         expect(mockDataProxy.save).toHaveBeenCalled();
         const saveCall = mockDataProxy.save.mock.calls[0][0];
         const savedData = JSON.parse(saveCall.media.data);
-
+        
         expect(savedData.published).toBe(true);
         expect(savedData.source.key).toBe('ready-to-publish/basic_post_transformed.json');
         expect(savedData.preview.catalogEntryUri).toBe('/#/post/%2Fdata%2Fcatalog%2Fcontent%2FLab12.98bf13ec-12b0-4129-940d-77ee4008339c.null');
@@ -257,7 +257,7 @@ describe('processContentPublished', () => {
 
         const saveCall = mockDataProxy.save.mock.calls[0][0];
         const savedData = JSON.parse(saveCall.media.data);
-
+        
         expect(savedData.released).toBe(true);
         expect(savedData.release.catalogEntryUri).toBe('/#/post/%2Fdata%2Fcatalog%2Fcontent%2FLab12.98bf13ec-12b0-4129-940d-77ee4008339c.null');
         expect(savedData.release.source).toBe('ready-to-publish/basic_post_transformed.json');
@@ -288,7 +288,7 @@ describe('processContentPublished', () => {
 
         const saveCall = mockDataProxy.save.mock.calls[0][0];
         const savedData = JSON.parse(saveCall.media.data);
-
+        
         expect(savedData.ai_image_generated).toBe(true);
         expect(savedData.ai_image_generated_details).toEqual({
             url: 'https://example.com/image.jpg',
@@ -307,7 +307,7 @@ describe('processContentPublished', () => {
         expect(mockDataProxy.save).toHaveBeenCalled();
         const saveCall = mockDataProxy.save.mock.calls[0][0];
         const savedData = JSON.parse(saveCall.media.data);
-
+        
         expect(savedData.published).toBe(true);
         expect(savedData.released).toBe(false);
     });
@@ -326,7 +326,7 @@ describe('processContentPublished', () => {
 
         const saveCall = mockDataProxy.save.mock.calls[0][0];
         const savedData = JSON.parse(saveCall.media.data);
-
+        
         expect(savedData.released).toBe(false);
         expect(savedData.previous_release.key).toBe('ready-to-publish/Lab12.98bf13ec-12b0-4129-940d-77ee4008339c.json');
         expect(savedData.release).toEqual({});
@@ -354,7 +354,7 @@ describe('processContentPublished', () => {
 
         const saveCall = mockDataProxy.save.mock.calls[0][0];
         const savedData = JSON.parse(saveCall.media.data);
-
+        
         expect(savedData.previous_release.key).toBe('ready-to-publish/Lab12.98bf13ec-12b0-4129-940d-77ee4008339c.json');
     });
 
@@ -391,7 +391,7 @@ describe('processContentRelease', () => {
 
     beforeEach(() => {
         jest.clearAllMocks();
-
+        
         mockDataProxy = {
             copy: jest.fn().mockResolvedValue({ CopyObjectResult: 'success' }),
             get: jest.fn().mockResolvedValue({
@@ -417,7 +417,7 @@ describe('processContentRelease', () => {
         };
 
         (AWSDAO as jest.MockedClass<typeof AWSDAO>).mockImplementation(() => mockDataProxy);
-
+        
         (logger.debug as jest.Mock) = jest.fn();
         (logger.error as jest.Mock) = jest.fn();
     });

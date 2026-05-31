@@ -6,13 +6,15 @@ Parameters:
     Type: String
   PublishBucketName:
     Type: String
-  PreviewBucketName:
-    Type: String
   IdentityStackName:
     Type: String
   Environment:
     Type: String
   NamePrefix:
+    Type: String
+  EventBusArn:
+    Type: String
+  MetaDataBucket:
     Type: String
 
 
@@ -168,6 +170,17 @@ Resources:
                 Resource: '*'
               - Effect: Allow
                 Action:
+                  - "events:PutEvents"
+                Resource: !Ref EventBusArn
+              - Effect: "Allow"
+                Action:
+                  - "s3:GetObject"
+                  - "s3:ListBucket"
+                Resource:
+                  - !Sub "arn:aws:s3:::${MetaDataBucket}/*"
+                  - !Sub "arn:aws:s3:::${MetaDataBucket}*"
+              - Effect: Allow
+                Action:
                   - "s3:*"
                 Resource:
                   - Fn::Join:
@@ -188,15 +201,9 @@ Resources:
                     - ""
                     - - "arn:aws:s3:::"
                       - Ref: PublishBucketName
-                  - Fn::Join:
-                      - ""
-                      - - "arn:aws:s3:::"
-                        - Ref: PreviewBucketName
-                        - "/*"
-                  - Fn::Join:
-                      - ""
-                      - - "arn:aws:s3:::"
-                        - Ref: PreviewBucketName
+
+
+
 
   CMSIdentityPoolRoles:
     Type: AWS::Cognito::IdentityPoolRoleAttachment

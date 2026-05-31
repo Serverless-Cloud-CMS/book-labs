@@ -45,12 +45,44 @@ Resources:
               - Action:
                   - "cloudformation:*"
                 Effect: Allow
-                Resource: !Sub "arn:aws:cloudformation:*:${AWS::AccountId}:stack/cms-*"
+                Resource:
+                  - !Sub "arn:aws:cloudformation:*:${AWS::AccountId}:stack/cms-*"
+                  - "arn:aws:cloudformation:*:aws:transform/*"
               - Action:
                   - "s3:*"
                 Effect: Allow
                 Resource:
                   - !Sub "arn:aws:s3:::cms-*"
+              - Action:
+                  - "s3:*"
+                Effect: Allow
+                Resource:
+                  - !Sub "arn:aws:s3:::awsserverlessrepo-changesets-*/${AWS::AccountId}/*"
+              - Action:
+                  - "s3:ListBucket"
+                  - "s3:ListBucketVersions"
+                Effect: Allow
+                Resource:
+                  - "*"
+              - Action:
+                  - "logs:*"
+                Effect: Allow
+                Resource:
+                  - !Sub "arn:aws:logs:*:${AWS::AccountId}:log-group:/aws/lambda/cms*"
+              - Action:
+                  - "serverlessrepo:*"
+                Effect: Allow
+                Resource: !Sub "arn:aws:serverlessrepo:*:${AWS::AccountId}:applications/cmslab*"
+              - Action:
+                  - "serverlessrepo:CreateCloudFormationTemplate"
+                  - "serverlessrepo:ListApplicationVersions"
+                  - "serverlessrepo:GetApplicationPolicy"
+                  - "serverlessrepo:SearchApplications"
+                  - "serverlessrepo:GetApplication"
+                  - "serverlessrepo:GetCloudFormationTemplate"
+                  - "serverlessrepo:ListApplicationDependencies"
+                Effect: Allow
+                Resource: "*"
               - Action:
                   - "cloudfront:*"
                 Effect: Allow
@@ -60,6 +92,7 @@ Resources:
                   - "iam:GetRole"
                   - "iam:PassRole"
                   - "iam:CreateRole"
+                  - "iam:TagRole"
                   - "iam:DeleteRole"
                   - "iam:PutRolePolicy"
                   - "iam:AttachRolePolicy"
@@ -77,7 +110,8 @@ Resources:
                   - 'iam:GetPolicyVersion'
                   - 'iam:ListPolicyVersions'
                 Effect: Allow
-                Resource: !Sub "arn:aws:iam::${AWS::AccountId}:policy/cms-*"
+                Resource:
+                  - !Sub "arn:aws:iam::${AWS::AccountId}:policy/cms-*"
               - Action:
                   - 'cognito-idp:DescribeUserPool'
                   - 'cognito-idp:CreateUserPool'
@@ -106,7 +140,12 @@ Resources:
                   - 'events:*'
                 Effect: Allow
                 Resource:
-                  - !Sub "arn:aws:events:*:${AWS::AccountId}:event-bus/cms-*"
+                  - !Sub "arn:aws:events:*:${AWS::AccountId}:*/cms-*"
+              - Action:
+                  - 'lambda:*'
+                Effect: Allow
+                Resource:
+                  - !Sub "arn:aws:lambda:*:${AWS::AccountId}:*:cms-*"
               - Action:
                   - "iam:CreateUser"
                   - "iam:DeleteUser"

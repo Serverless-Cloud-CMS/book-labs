@@ -6,6 +6,7 @@ locals {
   namespace = "cms-${terraform.workspace}-shared-pipeline"
 }
 
+
 # The actual CloudformationStack for the CI/CD Pipeline
 resource "aws_cloudformation_stack" "shared-resources" {
   name          = local.namespace
@@ -13,12 +14,11 @@ resource "aws_cloudformation_stack" "shared-resources" {
   capabilities  = ["CAPABILITY_NAMED_IAM"]
   parameters = {
     Environment = local.env
-    Email       = var.email
+    Email = var.email
   }
   tags = {
     Environment = local.env
     Usage       = "Shared Resources for CI/CD Pipelines"
   }
 }
-
 

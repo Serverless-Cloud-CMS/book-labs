@@ -1,0 +1,27 @@
+version: 0.2
+
+phases:
+  install:
+    commands:
+      - pip install --user --upgrade aws-sam-cli
+      - wget -O- https://apt.releases.hashicorp.com/gpg | gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg
+      - echo "deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com $(lsb_release -cs) main" | tee /etc/apt/sources.list.d/hashicorp.list
+      - apt-get update && apt-get install -y terraform
+  build:
+    commands:
+      - export PATH=$PATH:/root/.local/bin
+      - cd infra/templates/cms
+      - terraform init
+      - export TF_VAR_region=$REGION
+      - terraform plan --out plan.out
+      - terraform apply plan.out
+      - cp output-template.yaml ../../../cms/template.yaml
+      - cd ../../../
+      - sam package --template-file ${INFRA_TEMPLATE} --output-template-file packaged.json --use-json --s3-bucket $CODE_BUCKET
+      - cat packaged.json
+      - cp ${INFRA_CONFIG} template_config.json
+artifacts:
+  files:
+    - "packaged.json"
+    - "template_config.json"
+

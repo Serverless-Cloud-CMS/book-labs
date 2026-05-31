@@ -2,6 +2,18 @@ AWSTemplateFormatVersion: '2010-09-09'
 
 Resources:
 
+  DevOpsServerlessPolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      ManagedPolicyName: cms-devops-serverless-managed-policy
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Action:
+              - 'serverlessrepo:*'
+            Effect: Allow
+            Resource: !Sub "arn:aws:serverlessrepo:*:${AWS::AccountId}:applications/cmslab*"
+
   DevOpsEditorPolicy:
     Type: AWS::IAM::ManagedPolicy
     Properties:
@@ -75,6 +87,12 @@ Resources:
               - "arn:aws:s3:::cms-*-local-editor-*-content"
               - "arn:aws:s3:::cms-*-local-editor-*-content/*"
           - Action:
+              - "s3:ListAllMyBuckets"
+              - "s3:ListBucket"
+            Effect: Allow
+            Resource:
+              - "*"
+          - Action:
               - "cloudformation:CreateStack"
               - "cloudformation:UpdateStack"
               - "cloudformation:DeleteStack"
@@ -106,7 +124,6 @@ Resources:
             Resource: !Sub "arn:aws:iam::${AWS::AccountId}:policy/cms-*"
           - Action:
               - 'iam:PassRole'
-              - 'iam:AssumeRole'
               - 'iam:GetRole'
               - 'iam:ListRolePolicies'
               - 'iam:GetRolePolicy'
@@ -150,6 +167,7 @@ Resources:
         - !Ref DevOpsMainPolicy
         - !Ref DevOpsEditorPolicy
         - !Ref DevOpsLocalPolicy
+        - !Ref DevOpsServerlessPolicy
 
 
   GitConnection:
