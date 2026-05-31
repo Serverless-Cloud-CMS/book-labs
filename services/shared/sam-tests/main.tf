@@ -105,7 +105,28 @@ resource "local_file" "test-env" {
     "TransformRole": "${aws_cloudformation_stack.test-resources.outputs["TestRole"]}",
     "IndexerRole": "${aws_cloudformation_stack.test-resources.outputs["TestIndexerRole"]}",
     "WorkflowRole": "${aws_cloudformation_stack.test-resources.outputs["TestWorkflowRole"]}"
-  }
+  },
+  "CMSDBIndexFunction": {
+    "TABLE_NAME": "${aws_cloudformation_stack.test-resources.outputs["TestBucket"]}",
+    "SITE_BUCKET": "${aws_cloudformation_stack.test-resources.outputs["TestBucket"]}",
+    "PUBLISH_BUCKET": "${aws_cloudformation_stack.test-resources.outputs["TestBucket"]}",
+    "DYNAMODBHOST": "http://dynamodb:8000",
+    "LIBRARY_LOCATION": "/opt/nodejs",
+    "INDEX_NOTIFICATION_SOURCE": "testing",
+    "INDEX_NOTIFICATION_BUS": "${aws_cloudformation_stack.test-resources.outputs["TestBridge"]}"
+  },
+  "CMSDBCatalogUpdate": {
+    "TABLE_NAME": "${aws_cloudformation_stack.test-resources.outputs["TestBucket"]}",
+    "SITE_BUCKET": "${aws_cloudformation_stack.test-resources.outputs["TestBucket"]}",
+    "PUBLISH_BUCKET": "${aws_cloudformation_stack.test-resources.outputs["TestBucket"]}",
+    "DYNAMODBHOST": "http://dynamodb:8000"
+  },
+  "CMSDBCatalogAPIFunction" : {
+    "TABLE_NAME": "${aws_cloudformation_stack.test-resources.outputs["TestBucket"]}",
+    "DYNAMODBHOST": "http://dynamodb:8000",
+    "LIBRARY_LOCATION": "/opt/nodejs",
+    "LOCAL_DB" : "true"
+  },
 }
 EOT
   filename = "${path.module}/local.json"

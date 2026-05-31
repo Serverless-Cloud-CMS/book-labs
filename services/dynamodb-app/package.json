@@ -1,0 +1,91 @@
+{
+  "name": "cms-async-app",
+  "version": "2.0.0",
+  "description": "CMS SAM App Example",
+  "repository": "https://github.com/joshua-remy/cms-app",
+  "main": "src/index.js",
+  "author": "Josh Remy",
+  "type": "module",
+  "license": "MIT",
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "@types/aws-lambda": "^8.10.12",
+    "@types/node": "20.14.8",
+    "@types/jest": "^29.5.14",
+    "eslint": "^9.27.0",
+    "ts-jest": "^29.4.4",
+    "ts-node": "^10.9.0",
+    "typescript": "^5.1.6",
+    "esbuild": "^0.25.10",
+    "typescript-eslint": "^8.39.1",
+    "@aws-sdk/client-bedrock": "^3.706.0",
+    "@aws-sdk/client-bedrock-runtime": "^3.706.0",
+    "@aws-sdk/client-cognito-identity": "^3.420.0",
+    "@aws-sdk/client-s3": "^3.420.0",
+    "@aws-sdk/client-dynamodb": "^3.917.0",
+    "@aws-sdk/client-sns": "^3.420.0",
+    "@aws-sdk/client-sqs": "^3.420.0",
+    "@aws-sdk/client-eventbridge": "^3.420.0"
+  },
+  "dependencies": {
+    "axios": "^1.12.2",
+    "@aws-sdk/client-dynamodb": "^3.917.0"
+  },
+  "jest": {
+    "collectCoverageFrom": [
+      "src/*.{js,jsx,ts,tsx}",
+      "!<rootDir>/node_modules/",
+      "!<rootDir>/build/**",
+      "!<rootDir>/.aws-sam/**"
+    ],
+    "moduleNameMapper": {
+      "/opt/nodejs/AWSDAO.js": "<rootDir>/../../cms-helper/src/AWSDAO.ts",
+      "/opt/nodejs/SiteMenu.js": "<rootDir>/../../cms-helper/src/SiteMenu.ts",
+      "/opt/nodejs/EventBuilder.js": "<rootDir>/../../cms-helper/src/EventBuilder.ts",
+      "/opt/nodejs/CMSPublisher.js": "<rootDir>/../../cms-helper/src/CMSPublisher.ts",
+      "/opt/nodejs/AWSDAO.ts": "<rootDir>/../../cms-helper/src/AWSDAO.ts",
+      "/opt/nodejs/SiteMenu.ts": "<rootDir>/../../cms-helper/src/SiteMenu.ts",
+      "/opt/nodejs/EventBuilder.ts": "<rootDir>/../../cms-helper/src/EventBuilder.ts",
+      "/opt/nodejs/CMSPublisher.ts": "<rootDir>/../../cms-helper/src/CMSPublisher.ts",
+      "/opt/nodejs/index.js": "<rootDir>/../../cms-helper/src/index.ts",
+      "/opt/nodejs/PostFactory.js": "<rootDir>/../../cms-helper/src/PostFactory.ts",
+      "/opt/nodejs/Logger.js": ",<rootDir>/../../../cms-helper/src/Logger.ts",
+      "/opt/nodejs/__tests__/MockFactory.js": "<rootDir>/../../cms-helper/src/__tests__/MockFactory.ts",
+      "/opt/nodejs/IDataAccessObject.js": "<rootDir>/../../cms-helper/src/IDataAccessObject.ts",
+      "./ContentTrie.js": "<rootDir>/../../cms-helper/src/ContentTrie.ts",
+      "./CatalogEntry.js": "<rootDir>/../../cms-helper/src/CatalogEntry.ts",
+      "./PostFactory.js": "<rootDir>/../../cms-helper/src/PostFactory.ts",
+      "/opt/nodejs/*": "<rootDir>/../../cms-helper/src/*",
+      "./IDataAccessObject.js": "./IDataAccessObject",
+      "./Logger.js": ",<rootDir>/../../../cms-helper/src/Logger.ts"
+
+    },
+    "coverageThreshold": {
+      "global": {
+        "branches": 10,
+        "functions": 20,
+        "lines": 20,
+        "statements": 20
+      }
+    },
+    "coverageReporters": [
+      "text"
+    ],
+    "testEnvironment": "node",
+    "transform": {
+      "^.+\\.tsx?$": "ts-jest"
+    },
+    "testRegex": "(/__tests__/.*|(\\.|/)(test|spec))\\.(jsx?|tsx?)$",
+    "moduleFileExtensions": [
+      "ts",
+      "tsx",
+      "js",
+      "jsx"
+    ]
+  },
+  "scripts": {
+    "test": "NODE_ENV=test LIBRARY_LOCATION=../../../cms-helper jest --no-cache --coverage",
+    "tsc": "tsc --project tsconfig.json",
+    "local-sam": "mkdir -p build && cp src/*.j* build/. && cp *.json build/. && cp *.md LICENSE build/. && mkdir -p build/cms-helper && cp ../../cms-helper/*.j* build/cms-helper/. && cp template.yaml build/. && cd build && sam build"
+  }
+}

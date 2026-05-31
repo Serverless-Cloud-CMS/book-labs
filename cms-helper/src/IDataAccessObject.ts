@@ -34,14 +34,14 @@ export enum MediaType {
 export interface IDataAccessObject<T,S,K> {
 
   //Data Operations
-  get(query: T): Promise<any>;
+  get(query: T): Promise<K>;
   list(query: T): Promise<any>;
   save(target: S): Promise<any>;
   copy(src_item: string, target_item: string, src_bucket: string, target_bucket: string): Promise<any>;
   delete(query: T): Promise<any>;
   describe(item: string, bucket: string): Promise<{ item: string; data: any }>;
   versions(item: string, versionStart: string, bucket: string): Promise<{ item: string; data: any }>;
-  
+
   // Data transformation
   responseDataToJSON(data: any): Promise<any>;
 

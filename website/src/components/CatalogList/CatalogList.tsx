@@ -23,6 +23,7 @@ const CatalogList: React.FC<CatalogListProps> = ({data, id, max_size = 100}) => 
         const ds = new DataService();
         console.log(data);
         ds.fetchCatalog(data.library.catalogData[id].src).then((result) => {
+            console.log(result);
             const catalogHelper = new CatalogHelper(result);
             setCatalog(catalogHelper);
             setLoaded(true);

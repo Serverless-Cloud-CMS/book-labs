@@ -1,6 +1,6 @@
 import logger from './Logger.js';
 
-interface SiteMenuData {
+export interface SiteMenuData {
   site: {
     title: string;
     version: string;
@@ -10,7 +10,7 @@ interface SiteMenuData {
   };
 }
 
-interface CatalogItem {
+export interface CatalogItem {
   type: string;
   src: string;
   title: string;
@@ -20,6 +20,7 @@ export class SiteMenu {
   private site: SiteMenuData;
 
   constructor(siteMenu: SiteMenuData | null = null) {
+
     if (siteMenu === null || Object.keys(siteMenu).length === 0) {
       siteMenu = {
         site: {
@@ -30,9 +31,9 @@ export class SiteMenu {
           catalogData: {}
         }
       };
-      logger.debug("SiteMenu: ", siteMenu);
+      logger.debug("New SiteMenu: ", siteMenu);
     } else {
-      logger.debug("SiteMenu: ", siteMenu);
+      logger.debug("Existing SiteMenu: " + JSON.stringify(siteMenu));
     }
     this.site = siteMenu;
   }

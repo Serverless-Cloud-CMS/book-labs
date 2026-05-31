@@ -39,6 +39,7 @@ module "services-ci" {
     transform-app = "lab9"
     indexer-api = "lab10"
     workflow-app = "lab13"
+    dynamodb-app = "lab15"
   }
   source = "./services/ci"
   repository = var.repository

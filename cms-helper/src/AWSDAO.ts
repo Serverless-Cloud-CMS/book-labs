@@ -7,6 +7,13 @@ import { EventBridgeClient, PutEventsCommand } from '@aws-sdk/client-eventbridge
 import { BedrockRuntimeClient, InvokeModelCommand } from '@aws-sdk/client-bedrock-runtime';
 import {IDataAccessObject, AWSCredentials, ImageGenerationParams, MediaItem} from './IDataAccessObject.js';
 import logger from './Logger.js';
+import {
+    DeleteItemCommand,
+    DynamoDBClient,
+    GetItemCommand,
+    PutItemCommand,
+    QueryCommand
+} from "@aws-sdk/client-dynamodb";
 
 
 export interface S3Query {
@@ -33,16 +40,19 @@ export  class AWSDAO implements IDataAccessObject<S3Query, S3Item, S3QueryResult
     sns: SNSClient;
     sqs: SQSClient;
     ai: BedrockRuntimeClient;
+    db: DynamoDBClient;
 
     constructor(aws?: AWSCredentials) {
         if (aws != null) {
             this.s3 = new S3Client({ region: aws.region, credentials: aws.credentials });
+            this.db = new DynamoDBClient({ region: aws.region, credentials: aws.credentials });
             this.eb = new EventBridgeClient({ region: aws.region, credentials: aws.credentials });
             this.sns = new SNSClient({ region: aws.region, credentials: aws.credentials });
             this.sqs = new SQSClient({ region: aws.region, credentials: aws.credentials });
             this.ai = new BedrockRuntimeClient({ region: 'us-west-2', credentials: aws.credentials });
         } else {
             this.s3 = new S3Client();
+            this.db = new DynamoDBClient();
             this.eb = new EventBridgeClient();
             this.sns = new SNSClient();
             this.sqs = new SQSClient();
@@ -300,6 +310,62 @@ or the multipart upload API (5TB max).`,
             throw err;
         }
     }
+
+    //DynamoDB Methods
+
+
+    async saveDbItem(jsondata:any, table: string): Promise<any> {
+        const params = { TableName: table, Item: jsondata, ReturnConsumedCapacity: "TOTAL" };
+        try {
+            // @ts-ignore
+            const result = await this.db.send(new PutItemCommand(params));
+            return result;
+        } catch (err) {
+            logger.error(err);
+            throw err;
+        }
+    }
+
+    async deleteDbItem(key:string, table: string): Promise<any>  {
+        const params = { TableName: table, Key: { Id: { S: key } } };
+        try {
+            const result = await this.db.send(new DeleteItemCommand(params));
+            return result;
+        } catch (err) {
+            logger.error(err);
+            throw err;
+        }
+    }
+
+    async getDbItem(id:string, table:string, exist :boolean = false): Promise<any>  {
+        const params = { TableName: table, Key: { Id: { S: id } }, ProjectionExpression: exist ? 'Title' : null };
+        try {
+            // @ts-ignore
+            const data = await this.db.send(new GetItemCommand(params));
+            logger.debug('Got From Table ' + JSON.stringify(data));
+            return data;
+        } catch (err) {
+            logger.error(err);
+            throw err;
+        }
+    }
+
+    async getByType(type:string, table:string): Promise<any>  {
+        const params = {
+            ExpressionAttributeValues: { ':v1': { S: type } },
+            TableName: table,
+            KeyConditionExpression: 'Category = :v1',
+            IndexName: 'GSTypeIndex'
+        };
+        try {
+            const data = await this.db.send(new QueryCommand(params));
+            return data;
+        } catch (err) {
+            logger.error(err);
+            throw err;
+        }
+    }
+
 }
 
 export default AWSDAO;

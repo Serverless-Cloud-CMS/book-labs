@@ -1,0 +1,20 @@
+{
+  "version": "0",
+  "id": "6a7e8feb-b491-4cf7-a9f1-bf3703467718",
+  "detail-type": "EC2 Instance State-change Notification",
+  "source": "io.buildcloudcms.content.approved",
+  "account": "111122223333",
+  "time": "2017-12-22T18:43:48Z",
+  "region": "us-east-2",
+  "resources": [],
+  "detail": {
+    "transform": {
+      "event": "ObjectCreated:Put",
+      "post": {
+        "key": "ready-to-publish/basic.json",
+        "bucket": "cms-test-app-0b21fd-index"
+      }
+    }
+  }
+
+}

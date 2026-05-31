@@ -1,0 +1,350 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+
+Metadata:
+  AWS::ServerlessRepo::Application:
+    Name: cmslab-dynamodb-indexer-api
+    Description: Sample SAM Template for CMSDynamoDBIndexAPI
+    Author: "Josh Remy"
+    SpdxLicenseId: Apache-2.0
+    LicenseUrl: LICENSE
+    ReadmeUrl: README.md
+    Labels: ['tests']
+    HomePageUrl: "https://github.com/joshua-remy/cms-tutorial/services/dynamodb-api"
+    SemanticVersion: 8.3.8
+    SourceCodeUrl: "https://github.com/joshua-remy/cms-tutorial/services/dynamodb-api"
+
+Parameters:
+  ContentForIndexingBucket:
+    Type: String
+  IndexedContentBucket:
+    Type: String
+    Default: "UseDynamo"
+  ContentReadyEventSource:
+    Type: String
+  EventBusName:
+    Type: String
+  WorkflowEventBusName:
+    Type: String
+  ContentPublishedEventSource:
+    Type: String
+  ContentIndexEnvironment:
+    Type: String
+    Default: "preview"
+  KeyPublishPrefix:
+    Type: String
+    Default: "ready-to-publish/"
+  DeploymentPrefix:
+    Type: String
+
+Description: >
+  DynamoDB Catalog and API Gateway for Different Indexer Approach
+
+Globals:
+  Function:
+    Timeout: 10
+
+
+Resources:
+
+  logging:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/lambda/${DeploymentPrefix}"
+      RetentionInDays: 7
+
+  IndexedContentPublishBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: "Retain"
+    Properties:
+      BucketName: !Ref ContentForIndexingBucket
+      AccessControl: "Private"
+      VersioningConfiguration:
+        Status: Enabled
+
+
+  CMSProcesserLayer:
+    Type: "AWS::Serverless::LayerVersion"
+    Properties:
+      LayerName: !Sub "${DeploymentPrefix}-layer-dynamo"
+      Description: "Code for CMS Processes and Data Moves"
+      ContentUri: ../shared/dist
+      CompatibleRuntimes:
+        - nodejs20.x
+      LicenseInfo: 'Available under the MIT-0 license.'
+      RetentionPolicy: Retain
+    Metadata:
+      BuildMethod: nodejs20.x
+
+  CMSDBIndexFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: src/index.contentIndex
+      FunctionName: !Sub "${DeploymentPrefix}-dbindexer"
+      Runtime: nodejs20.x
+      Timeout: 15
+      Layers:
+        - !Ref CMSProcesserLayer
+      LoggingConfig:
+        LogGroup: !Ref logging
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ContentIndexTable
+        - EventBridgePutEventsPolicy:
+            EventBusName: !Ref EventBusName
+        - EventBridgePutEventsPolicy:
+            EventBusName: !Ref WorkflowEventBusName
+        - AWSLambdaExecute # Managed Policy
+        - Version: '2012-10-17' # Policy Document
+          Statement:
+            - Effect: Allow
+              Action:
+                - 'bedrock:invokeModel'
+              Resource: '*'
+        - Version: '2012-10-17' # Policy Document
+          Statement:
+            - Effect: Allow
+              Action:
+                - s3:*
+              Resource:
+                - !Join
+                  - ''
+                  - - 'arn:aws:s3:::'
+                    - !Ref ContentForIndexingBucket
+                    - '*'
+                - !Join
+                  - ''
+                  - - 'arn:aws:s3:::'
+                    - !Ref IndexedContentBucket
+                    - '*'
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref ContentIndexTable
+          SITE_BUCKET: !Ref IndexedContentBucket
+          PUBLISH_BUCKET: !Ref ContentForIndexingBucket
+          DYNAMODBHOST: ""
+          LOCAL_DB: false
+          INDEX_CONTENT_TYPE: !Ref ContentIndexEnvironment
+          INDEX_NOTIFICATION_SOURCE: !Ref ContentPublishedEventSource
+          INDEX_NOTIFICATION_BUS: !Sub "arn:${AWS::Partition}:events:${AWS::Region}:${AWS::AccountId}:event-bus/${WorkflowEventBusName}"
+          LIBRARY_LOCATION: "/opt/nodejs"
+      Events:
+        S3Trigger:
+          Type: S3
+          Properties:
+            Bucket: !Ref IndexedContentPublishBucket
+            Events: s3:ObjectCreated:*
+            Filter:
+              S3Key:
+                Rules:
+                  - Name: prefix
+                    Value: !Ref KeyPublishPrefix
+                  - Name: suffix
+                    Value: .json
+        eb:
+          Type: EventBridgeRule
+          Properties:
+            EventBusName: !Ref EventBusName
+            Pattern:
+              source:
+                - !Ref ContentReadyEventSource
+    Metadata: # Manage esbuild properties
+      BuildMethod: esbuild
+      BuildProperties:
+        Format: esm
+        Minify: true
+        Target: es6
+        OutExtension:
+          - .js=.mjs
+        Sourcemap: false
+        EntryPoints:
+          - src/index.ts
+        External:
+          - '/opt/nodejs/*'
+          - '@aws-sdk/client-dynamodb'# Exclude layer code
+
+  CMSDBCatalogAPIFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      Handler: src/index.viewCatalog
+      FunctionName: !Sub "${DeploymentPrefix}-api"
+      Runtime: nodejs20.x
+      Layers:
+        - !Ref CMSProcesserLayer
+      LoggingConfig:
+        LogGroup: !Ref logging
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Sub "${ContentIndexTable}*"
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref ContentIndexTable
+          LIBRARY_LOCATION: "/opt/nodejs"
+          DYNAMODBHOST: ""
+          LOCAL_DB: false
+      Events:
+        CatalogQuery:
+          Type: HttpApi
+          Properties:
+            Path: /data/catalog/site-data
+            Method: get
+    Metadata: # Manage esbuild properties
+      BuildMethod: esbuild
+      BuildProperties:
+        Format: esm
+        Minify: true
+        Target: es6
+        OutExtension:
+          - .js=.mjs
+        Sourcemap: false
+        EntryPoints:
+          - src/index.ts
+        External:
+          - '/opt/nodejs/*'
+          - '@aws-sdk/client-dynamodb'# Exclude layer code
+
+
+  CMSDBCatalogUpdate:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: .
+      FunctionName: !Sub "${DeploymentPrefix}-catalogdbindexer"
+      Handler: src/index.catalogUpdate
+      Runtime: nodejs20.x
+      Layers:
+        - !Ref CMSProcesserLayer
+      Policies:
+        - AWSLambdaExecute # Managed Policy
+        - EventBridgePutEventsPolicy:
+            EventBusName: !Ref EventBusName
+        - DynamoDBCrudPolicy:
+            TableName: !Ref ContentIndexTable
+        - Version: '2012-10-17' # Policy Document
+          Statement:
+            - Effect: Allow
+              Action:
+                - s3:*
+              Resource:
+                - !Sub "arn:aws:s3:::${ContentForIndexingBucket}/*"
+                - !Sub "arn:aws:s3:::${IndexedContentBucket}/*"
+                - !Sub "arn:aws:s3:::${ContentForIndexingBucket}*"
+                - !Sub "arn:aws:s3:::${IndexedContentBucket}*"
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref ContentIndexTable
+          SITE_BUCKET: !Ref IndexedContentBucket
+          PUBLISH_BUCKET: !Ref ContentForIndexingBucket
+          DYNAMODBHOST: ""
+          LOCAL_DB: false
+      LoggingConfig:
+        LogGroup: !Ref logging
+      Events:
+        eb:
+          Type: EventBridgeRule
+          Properties:
+            EventBusName: !Ref WorkflowEventBusName
+            Pattern:
+              source:
+                - "index.catalog.updated"
+    Metadata: # Manage esbuild properties
+      BuildMethod: esbuild
+      BuildProperties:
+        Format: esm
+        Minify: true
+        Target: es6
+        OutExtension:
+          - .js=.mjs
+        Sourcemap: false
+        EntryPoints:
+          - src/index.ts
+        External:
+          - '/opt/nodejs/*'
+          - '@aws-sdk/client-dynamodb'# Exclude layer code
+
+  WebAPIBucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: "Delete"
+    Properties:
+      BucketName:
+        Ref:
+          IndexedContentBucket
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: false
+      OwnershipControls:
+        Rules:
+          - ObjectOwnership: ObjectWriter
+      WebsiteConfiguration:
+        IndexDocument: index.html
+        ErrorDocument: 404.html
+      CorsConfiguration:
+        CorsRules:
+          - AllowedHeaders: ['*']
+            AllowedMethods: [GET]
+            AllowedOrigins: ['*']
+            MaxAge: '3600'
+
+  SiteBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket:
+        Ref:
+          WebAPIBucket
+      PolicyDocument:
+        Id: MyPolicy
+        Statement:
+          - Sid: PublicReadForGetBucketObjects
+            Effect: Allow
+            Principal: '*'
+            Action: 's3:GetObject'
+            Resource:
+              Fn::Join:
+                - ''
+                - - 'arn:aws:s3:::'
+                  -
+                    Ref:
+                      WebAPIBucket
+                  - /*
+
+  ContentIndexTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      AttributeDefinitions:
+        - AttributeName: "Id"
+          AttributeType: "S"
+        - AttributeName: "Category"
+          AttributeType: "S"
+        - AttributeName: "PostDate"
+          AttributeType: "N"
+      KeySchema:
+        - AttributeName: "Id"
+          KeyType: "HASH"
+      ProvisionedThroughput:
+        ReadCapacityUnits: "2"
+        WriteCapacityUnits: "2"
+      TableName: !Sub "${AWS::StackName}_ContentIndex"
+      GlobalSecondaryIndexes:
+        - IndexName: "GSTypeIndex"
+          KeySchema:
+            - AttributeName: "Category"
+              KeyType: "HASH"
+            - AttributeName: "PostDate"
+              KeyType: "RANGE"
+          Projection:
+            ProjectionType: "ALL"
+          ProvisionedThroughput:
+            ReadCapacityUnits: "2"
+            WriteCapacityUnits: "1"
+
+
+Outputs:
+
+  APIURL:
+    Description: "API endpoint URL for Catalog"
+    Value: !Sub "https://${ServerlessHttpApi}.execute-api.${AWS::Region}.amazonaws.com/"
+  CONTENTURL:
+    Description: "API endpoint URL for Content"
+    Value: !Sub
+      - "${url}/"
+      - url: !GetAtt WebAPIBucket.WebsiteURL
