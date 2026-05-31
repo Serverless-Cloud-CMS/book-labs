@@ -677,6 +677,8 @@ const ToolbarPlugin: React.FC<ToolbarPluginProps> = ({ onOpenImageModal, setEdit
 
     // Handler to release a post
     const handleReleasePost = async () => {
+
+
         if (!lastSavedPost || !lastSavedPost.published) {
             showNotification('Please publish your post first before releasing it.', 'warning');
             return;
