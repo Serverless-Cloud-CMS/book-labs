@@ -70,11 +70,11 @@ Resources:
       Description: "Code for CMS Processes and Data Moves"
       ContentUri: ../shared/dist
       CompatibleRuntimes:
-        - nodejs20.x
+        - nodejs22.x
       LicenseInfo: 'Available under the MIT-0 license.'
       RetentionPolicy: Retain
     Metadata:
-      BuildMethod: nodejs20.x
+      BuildMethod: nodejs22.x
 
   CMSDBIndexFunction:
     Type: AWS::Serverless::Function
@@ -82,7 +82,7 @@ Resources:
       CodeUri: .
       Handler: src/index.contentIndex
       FunctionName: !Sub "${DeploymentPrefix}-dbindexer"
-      Runtime: nodejs20.x
+      Runtime: nodejs22.x
       Timeout: 15
       Layers:
         - !Ref CMSProcesserLayer
@@ -170,7 +170,7 @@ Resources:
       CodeUri: .
       Handler: src/index.viewCatalog
       FunctionName: !Sub "${DeploymentPrefix}-api"
-      Runtime: nodejs20.x
+      Runtime: nodejs22.x
       Layers:
         - !Ref CMSProcesserLayer
       LoggingConfig:
@@ -212,7 +212,7 @@ Resources:
       CodeUri: .
       FunctionName: !Sub "${DeploymentPrefix}-catalogdbindexer"
       Handler: src/index.catalogUpdate
-      Runtime: nodejs20.x
+      Runtime: nodejs22.x
       Layers:
         - !Ref CMSProcesserLayer
       Policies:
