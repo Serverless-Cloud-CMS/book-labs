@@ -27,9 +27,9 @@ function App() {
         const ds = new DataService();
         ds.fetchHeaderLinks().then((result) => {
             result = result as SiteData;
-            const links = Object.values(result.library.catalogData).map((v, index) => {
+            const links = Object.entries(result.library.catalogData).map(([id, v], index) => {
 
-                const link = `catalog/${v.id}`;
+                const link = `catalog/${id}`;
                 return (
                     <NavLink
                         key={`nav-${index}`}

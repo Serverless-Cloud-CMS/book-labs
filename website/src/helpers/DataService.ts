@@ -1,4 +1,3 @@
-import axios from "axios";
 import {CatalogData, PostData, SiteData} from "../types";
 
 class DataService {
@@ -44,19 +43,19 @@ class DataService {
     }
 
     fetch<T>(uri: string): Promise<T> {
-        return new Promise<T>((resolve, reject) => {
-            axios.get<T>(uri)
-                .then(res => res.data)
-                .then(
-                    (result) => {
-                        resolve(result);
-                    },
-                    (error) => {
-                        console.error("Error" + error);
-                        reject(error);
-                    }
-                );
-        });
+        return fetch(uri)
+            .then(res => {
+                if (!res.ok) {
+                    const error = new Error(`HTTP error: ${res.status}`);
+                    console.error("Error" + error);
+                    throw error;
+                }
+                return res.json() as Promise<T>;
+            })
+            .catch((error) => {
+                console.error("Error" + error);
+                throw error;
+            });
     }
 
     cleanURL(host: string, url: string): string {

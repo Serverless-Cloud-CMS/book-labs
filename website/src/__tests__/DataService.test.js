@@ -1,6 +1,5 @@
 import {describe, expect, it, vi} from 'vitest';
 import DataService from '../helpers/DataService.js';
-import axios from 'axios';
 
 vi.stubEnv("VITE_APIURL", 'https://api.example.com/');
 
@@ -25,16 +24,22 @@ describe('DataService.getApiUrl', () => {
 });
 
 describe('DataService.fetch', () => {
-    it('resolves with data from axios', async () => {
+    it('resolves with data from fetch', async () => {
         const ds = new DataService();
-        vi.spyOn(axios, 'get').mockResolvedValueOnce({data: {foo: 'bar'}});
+        vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce({
+            ok: true,
+            json: () => Promise.resolve({foo: 'bar'}),
+        }));
         const data = await ds.fetch('https://api.example.com/test');
         expect(data).toEqual({foo: 'bar'});
     });
-    it('rejects on axios error', async () => {
+    it('rejects on fetch error response', async () => {
         const ds = new DataService();
-        vi.spyOn(axios, 'get').mockRejectedValueOnce('fail');
-        await expect(ds.fetch('bad')).rejects.toBe('fail');
+        vi.stubGlobal('fetch', vi.fn().mockResolvedValueOnce({
+            ok: false,
+            status: 500,
+        }));
+        await expect(ds.fetch('bad')).rejects.toThrow('HTTP error: 500');
     });
 });
 
