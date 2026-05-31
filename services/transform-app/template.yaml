@@ -11,7 +11,7 @@ Metadata:
     ReadmeUrl: README.md
     Labels: ['cms']
     HomePageUrl: "https://github.com/Serverless-Cloud-CMS/book-labs/tree/lab9/services/transform-app"
-    SemanticVersion: 6.2.4
+    SemanticVersion: 6.3.4
     SourceCodeUrl: "https://github.com/Serverless-Cloud-CMS/book-labs/tree/lab9/services/transform-app"
 
 Parameters:
@@ -64,7 +64,7 @@ Resources:
       CodeUri: .
       FunctionName: !Sub "${DeploymentPrefix}-transform-app"
       Handler: index.contentTransform
-      Runtime: nodejs20.x
+      Runtime: nodejs22.x
       Layers:
         - !Ref DataLayer
       Policies:
@@ -91,8 +91,9 @@ Resources:
               Action:
                 - 'bedrock:invokeModel'
               Resource:
-                - 'arn:aws:bedrock:us-east-1::foundation-model/amazon.nova-micro-v1:0'
-                - 'arn:aws:bedrock:us-east-1::foundation-model/amazon.titan-image-generator-v2:0'
+                - 'arn:aws:bedrock:*::foundation-model/amazon.nova-micro-v1:0'
+                - 'arn:aws:bedrock:us-west-2::foundation-model/stability.stable-image-core-v1:1'
+                - !Sub "arn:aws:bedrock:*:${AWS::AccountId}:inference-profile/us.amazon.nova-micro-v1:0"
       Environment:
         Variables:
           PUBLISH_BUCKET: !Ref PublishedTransformedContentBucket
@@ -137,8 +138,8 @@ Resources:
       Description: "Code for CMS Processes and Data Moves"
       ContentUri: ../shared/dist
       CompatibleRuntimes:
-        - nodejs20.x
+        - nodejs22.x
       LicenseInfo: 'Available under the MIT-0 license.'
       RetentionPolicy: Retain
     Metadata:
-      BuildMethod: nodejs20.x
+      BuildMethod: nodejs22.x

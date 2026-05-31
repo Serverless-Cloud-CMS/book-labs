@@ -79,10 +79,10 @@ const config: Config = {
         default_catalog: "default.json",
     },
     media_config: {"image":"images","thumbnail":"images"},
-    summary_model: "amazon.nova-micro-v1:0",
-    image_model: "amazon.titan-image-generator-v2:0",
+    summary_model: "us.amazon.nova-micro-v1:0",
+    image_model: "stability.stable-image-core-v1:1",
     prompt: "Extract the content from the HTML in the content tags and using that text summarize the content into less than 4 sentences or under 400 characters. The summary should include key points to draw them into reading more.  Write the summary as a teaser card for a listing blogs to read for an end user.   Focus on headings as the main subjects to highlight. Keep it simple, no icons, no headlines, no callouts, just the summary text.",
-    image_prompt: "The following is a summary of a blog post:\n<INSERT POST SUMMARY HERE>\nGenerate a short kinetic visual prompt under 300 characters which is creative and poetic interpretations of technical terms of this summary to be used for generating an AI image.  The prompt should not contain any personal names, company names, acronyms, or product names.  The prompt should be a single sentence and not contain any punctuation.  The prompt should be creative and poetic in nature.",
+    image_prompt: "The following is a summary of a blog post:\n<INSERT POST SUMMARY HERE>\nGenerate a short kinetic visual prompt under 300 characters which is creative and poetic interpretations of technical terms of this summary to be used for generating an AI image.  The prompt should not contain any personal names, company names, acronyms, or product names.  The prompt should be a single sentence and not contain any punctuation, keep it under 77 characters.  The prompt should be creative and poetic in nature.",
 };
 
 // Export for ES modules

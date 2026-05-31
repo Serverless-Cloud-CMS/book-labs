@@ -12,14 +12,15 @@
 
 # Linux trash folder which might appear on any partition or disk
 .Trash-*
-
+.output.txt
 # .nfs files are created when an open file is removed but is still being accessed
 .nfs*
 
 ### Jetbrains
 .idea
 .idea/*
-
+.venv
+.venv/*
 #Terraform and SAM
 .terraform*
 plan.*

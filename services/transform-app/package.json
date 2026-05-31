@@ -8,16 +8,27 @@
   "type": "module",
   "license": "MIT",
   "devDependencies": {
+    "@aws-sdk/client-bedrock": "3.1039.0",
+    "@aws-sdk/client-bedrock-runtime": "3.1039.0",
+    "@aws-sdk/client-cognito-identity": "3.1039.0",
+    "@aws-sdk/client-dynamodb": "3.1039.0",
+    "@aws-sdk/client-eventbridge": "3.1039.0",
+    "@aws-sdk/client-s3": "3.1039.0",
+    "@aws-sdk/client-sns": "3.1039.0",
+    "@aws-sdk/client-sqs": "3.1039.0",
     "@types/aws-lambda": "^8.10.12",
     "@types/jest": "^29.5.14",
-    "@types/node": "22.19.18",
-    "esbuild": "^0.25.11",
+    "@types/node": "22.x",
+    "esbuild": "^0.25.10",
     "eslint": "^9.27.0",
     "jest": "^29.7.0",
     "ts-jest": "^29.4.4",
     "ts-node": "^10.9.0",
     "typescript": "^5.1.6",
     "typescript-eslint": "^8.39.1"
+  },
+  "dependencies": {
+    "winston": "^3.18.3"
   },
   "jest": {
     "collectCoverageFrom": [
@@ -40,11 +51,13 @@
       "/opt/nodejs/PostFactory.js": ",<rootDir>/../../../cms-helper/src/PostFactory.ts",
       "/opt/nodejs/__tests__/MockFactory.js": ",<rootDir>/../../../cms-helper/src/__tests__/MockFactory.ts",
       "/opt/nodejs/IDataAccessObject.js": ",<rootDir>/../../../cms-helper/src/IDataAccessObject.ts",
+      "/opt/nodejs/Logger.js": ",<rootDir>/../../../cms-helper/src/Logger.ts",
       "./ContentTrie.js": ",<rootDir>/../../../cms-helper/src/ContentTrie.ts",
       "./CatalogEntry.js": ",<rootDir>/../../../cms-helper/src/CatalogEntry.ts",
       "./PostFactory.js": ",<rootDir>/../../../cms-helper/src/PostFactory.ts",
+      "./IDataAccessObject.js": "./IDataAccessObject",
       "/opt/nodejs/*": ",<rootDir>/../../../cms-helper/src/*",
-      "./IDataAccessObject.js": "./IDataAccessObject"
+      "./Logger.js": ",<rootDir>/../../../cms-helper/src/Logger.ts"
     },
     "coverageReporters": [
       "text"

@@ -39,8 +39,9 @@ Resources:
                   - 'bedrock:invokeModel'
                 Effect: Allow
                 Resource:
-                  - 'arn:aws:bedrock:us-east-1::foundation-model/amazon.nova-micro-v1:0'
-                  - 'arn:aws:bedrock:*::foundation-model/amazon.titan-image-generator-v2:0'
+                  - 'arn:aws:bedrock:*::foundation-model/amazon.nova-micro-v1:0'
+                  - 'arn:aws:bedrock:us-west-2::foundation-model/stability.stable-image-core-v1:1'
+                  - !Sub "arn:aws:bedrock:*:${AWS::AccountId}:inference-profile/us.amazon.nova-micro-v1:0"
 
   TestContentBucket:
     Type: AWS::S3::Bucket

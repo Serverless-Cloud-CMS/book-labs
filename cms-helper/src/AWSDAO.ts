@@ -243,22 +243,17 @@ or the multipart upload API (5TB max).`,
     async invokeImageModel(params: ImageGenerationParams, modelId: string): Promise<{ data: Buffer }> {
         logger.debug(`Invoking image model ${modelId} with params:`, params);
         
-        // Format the request payload for the Titan Image Generator
-        const payload = {
-            taskType: "TEXT_IMAGE",
-            textToImageParams: {
-                text: params.prompt,
-                negativeText: params.negativePrompt || "",
-            },
-            imageGenerationConfig: {
-                numberOfImages: 1,
-                height: parseInt(params.size.split('x')[1]) || 512,
-                width: parseInt(params.size.split('x')[0]) || 512,
-                cfgScale: params.cfgScale || 9.0,
-                seed: Math.floor(Math.random() * 1000000),
-                quality: "standard"
-            }
+        // Format the request payload for Stability AI Stable Image Core
+        const payload: any = {
+            prompt: params.prompt,
+            output_format: params.format,
+            seed: Math.floor(Math.random() * 4294967295),
+            aspect_ratio: "1:1"
         };
+
+        if (params.negativePrompt) {
+            payload.negative_prompt = params.negativePrompt;
+        }
         
         const command = new InvokeModelCommand({ 
             contentType: 'application/json', 
