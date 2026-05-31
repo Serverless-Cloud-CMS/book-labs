@@ -77,7 +77,6 @@ Resources:
             !Sub "${Environment}-codepipeline-policy-arn"
         - "arn:aws:iam::aws:policy/AWSCodeBuildDeveloperAccess"
 
-
   CodeBuildRole:
     Type: AWS::IAM::Role
     Properties:
@@ -361,7 +360,7 @@ Resources:
               Configuration:
                 ProjectName: !Ref EditorBuildProject
                 PrimarySource: GitSource
-                EnvironmentVariables: '[{"name":"PREVIEW_URL","value":"#{infra-stack.PreviewWebSiteURL}","type":"PLAINTEXT"},{"name":"RELEASE_URL","value":"#{infra-stack.WebSiteURL}","type":"PLAINTEXT"},{"name":"EVENTBUS","value":"#{infra-stack.EventBridge}","type":"PLAINTEXT"},{"name":"RELEASE_SOURCE","value":"io.buildcloudcms.content.approved","type":"PLAINTEXT"},{"name":"CLOUDFRONT","value":"#{editor-stack.CloudFrontDomain}","type":"PLAINTEXT"},{"name":"IDENTITYPOOLID","value":"#{editor-stack.CMSIdentityPoolId}","type":"PLAINTEXT"},{"name":"USERPOOLID","value":"#{editor-stack.CMSUserPoolId}","type":"PLAINTEXT"},{"name":"CLIENTID","value":"#{editor-stack.CMSClientId}","type":"PLAINTEXT"}]'
+                EnvironmentVariables: '[{"name":"PREVIEW_URL","value":"#{infra-stack.PreviewWebSiteURL}","type":"PLAINTEXT"},{"name":"RELEASE_URL","value":"#{infra-stack.WebSiteURL}","type":"PLAINTEXT"},{"name":"EVENTBUS","value":"#{infra-stack.EventBridge}","type":"PLAINTEXT"},{"name":"RELEASE_SOURCE","value":"io.buildcloudcms.content.release","type":"PLAINTEXT"},{"name":"CLOUDFRONT","value":"#{editor-stack.CloudFrontDomain}","type":"PLAINTEXT"},{"name":"IDENTITYPOOLID","value":"#{editor-stack.CMSIdentityPoolId}","type":"PLAINTEXT"},{"name":"USERPOOLID","value":"#{editor-stack.CMSUserPoolId}","type":"PLAINTEXT"},{"name":"CLIENTID","value":"#{editor-stack.CMSClientId}","type":"PLAINTEXT"}]'
               RunOrder: '2'
             - Name: DeployWebSite
               ActionTypeId:

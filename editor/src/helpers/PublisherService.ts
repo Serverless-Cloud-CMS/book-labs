@@ -78,7 +78,7 @@ export class PublisherService implements IListener{
             if (endpoint.Type.toLowerCase() === "release") {
                 if (endpoint.CatalogEndPoints.Enabled) {
                     await this.releasePost(payload, (endpoints as any)["Release"] as EndPoint);
-                }else if (!endpoint.CatalogEndPoints.Enabled && endpoint.EventBusName !== "") {
+                }else {
                     await this.releasePostEvent(payload, endpoint);
                 }
             }

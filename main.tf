@@ -20,7 +20,7 @@ module "web-ci" {
 module "cms-ci" {
   source     = "./cms/ci"
   repository = var.repository
-  branch     = "lab12"
+  branch     = "lab14"
   region     = var.region
   depends_on = [module.shared-infra]
 }
@@ -51,7 +51,7 @@ module "services-ci" {
 module "services-shared-testing" {
   source = "./services/shared/sam-tests"
   kms_id = module.cms-ci.kms-id
-  depends_on = [module.shared-infra, module.ssm-services,module.cms-ci]
+  depends_on = [module.shared-infra, module.ssm-services]
 }
 
 module "ssm-services" {

@@ -147,6 +147,17 @@ Resources:
                 Resource:
                   - !Sub "arn:aws:lambda:*:${AWS::AccountId}:*:cms-*"
               - Action:
+                  - 'states:*'
+                Effect: Allow
+                Resource:
+                  - !Sub "arn:aws:states:*:${AWS::AccountId}:stateMachine:cms-*"
+              - Action:
+                  - 'ssm:GetParameter'
+                  - 'ssm:GetParameters'
+                Effect: Allow
+                Resource:
+                  - !Sub "arn:aws:ssm:*:${AWS::AccountId}:parameter/*"
+              - Action:
                   - "iam:CreateUser"
                   - "iam:DeleteUser"
                 Effect: Deny

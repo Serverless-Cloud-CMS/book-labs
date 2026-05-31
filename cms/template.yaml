@@ -130,6 +130,7 @@ Resources:
         ContentIndexEnvironment: "preview"
         KeyPublishPrefix: "ready-for-preview"
 
+
   CMSWorkflowApp:
     Type: AWS::Serverless::Application
     Properties:
@@ -137,10 +138,19 @@ Resources:
         ApplicationId: !FindInMap [SAMApps, Workflow, id]
         SemanticVersion: !FindInMap [SAMApps, Workflow, version]
       Parameters:
+        ApprovedEventSource: "io.buildcloudcms.content.approved"
+        ContentReadyEventSource: "io.buildcloudcms.content.release"
         ContentPublishedEventSource: "io.buildcloudcms.content.published"
         ContentReleasedEventSource: "io.buildcloudcms.content.released"
         ContentApprovedEventSource: "io.buildcloudcms.content.approved"
         EventBusName: !Ref WorkflowEventBus
+        KMSKeyId: !Sub '{{resolve:ssm:${Environment}.website.kms-id}}'
+        JIRAUser: !Sub '{{resolve:ssm:${Environment}.website.jira-username}}'
+        JIRADomain: !Sub '{{resolve:ssm:${Environment}.website.jira-domain}}'
+        JIRAToken: !Sub '{{resolve:ssm:${Environment}.website.jira-token}}'
+        JIRAIssueId: !Sub '{{resolve:ssm:${Environment}.website.jira-issueid}}'
+        JIRAProjectId: !Sub '{{resolve:ssm:${Environment}.website.jira-projectid}}'
+        ApprovedResolutionStatus: "Done"
         ReleasePublishBucket: !Sub "${WebSiteBucketPrefix}-index"
         PreviewPublishBucket: !Sub "${WebSiteBucketPrefix}-preview-index"
         DeploymentPrefix:  !Sub "${DeploymentPrefix}-workflow"
